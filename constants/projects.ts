@@ -16,6 +16,16 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    title: 'Crucibl',
+    category: 'B2B SaaS',
+    summary:
+      'Institution intelligence for Indian businesses. A relationship-first CRM that turns messy spreadsheets and scattered records into one living system of record.',
+    metric: { value: '$30k', label: 'YC credit grant' },
+    badge: 'YC SUS Bangalore',
+    link: 'https://crucibl.com',
+    tools: ['TypeScript', 'Next.js', 'PostgreSQL', 'Drizzle', 'pg-boss'],
+  },
+  {
     title: 'CodeWiser',
     category: 'Education',
     summary:
@@ -37,36 +47,20 @@ export const PROJECTS: Project[] = [
     tools: ['Elixir', 'Erlang', 'React', 'OpenAI API', 'AWS'],
   },
   {
-    title: 'MarketLens',
-    category: 'FinTech',
-    summary:
-      'Market analysis tool with live data, breakouts, options profiling, and relevant news feeds.',
-    badge: 'Real-Time',
-    link: 'https://marketlens.codewiser.io',
-    tools: ['TypeScript', 'Python', 'Next.js', 'FastAPI'],
-  },
-  {
-    title: 'The Best Planner',
-    category: 'Productivity',
-    summary:
-      'AI-powered habit tracker with daily planning via Google Gemini, flexible scheduling, streak tracking, GitHub-style heatmaps, and a conversational assistant for hands-free task management.',
-    link: 'https://thebestplanner.xyz',
-    tools: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL', 'Tailwind', 'Auth.js', 'Vercel AI SDK'],
-  },
-  {
-    title: 'pgvector-rag',
+    title: 'digital-brain',
     category: 'Open Source',
     summary:
-      'Lightweight RAG toolkit for PostgreSQL + pgvector. Hybrid search, MMR, RRF fusion — 15 KB, zero dependencies.',
-    link: 'https://www.npmjs.com/package/pgvector-rag',
-    tools: ['TypeScript', 'PostgreSQL', 'pgvector', 'MMR', 'RRF'],
+      'Your private digital imprint for AI assistants. Local-first memory that turns WhatsApp, iMessage, and Obsidian history into a personal context vault any AI can draw on.',
+    metric: { value: '5,000+', label: 'downloads' },
+    link: 'https://www.npmjs.com/package/digital-brain',
+    tools: ['TypeScript', 'Node.js', 'WhatsApp', 'iMessage', 'Obsidian'],
   },
   {
-    title: 'kite-auto-login',
+    title: 'probeqa',
     category: 'Open Source',
     summary:
-      'Auth boilerplate for Zerodha Kite that handles one-time login and persistent session management, keeping trading apps connected without manual re-auth.',
-    link: 'https://www.npmjs.com/package/kite-auto-login',
-    tools: ['Node.js', 'Zerodha Kite', 'Puppeteer', 'npm'],
+      'AI-ready Puppeteer QA harness that generates and runs browser edge-case tests for any app — point it at a URL and it probes the flows a human tester would miss.',
+    link: 'https://www.npmjs.com/package/probeqa',
+    tools: ['Node.js', 'Puppeteer', 'E2E Testing', 'npm'],
   },
 ];

@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { motion } from 'framer-motion';
 import { TimeOfDay } from '../hooks/celestialPosition';
 import { SKILL_GROUPS } from '@/constants/skills';
+import { ACHIEVEMENTS } from '@/constants/achievements';
 import Section from './Section';
 
 interface Props {
@@ -161,27 +162,94 @@ const GroupName = styled.h3`
   }
 `;
 
-const TagsWrap = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+const GroupLabel = styled(motion.h3)`
+  width: fit-content;
+  margin: 0 0 0.85rem;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+  background: rgba(0, 0, 0, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 `;
 
-const Tag = styled.span`
-  padding: 0.25rem 0.55rem;
-  border-radius: 6px;
-  font-size: 11px;
+const AchievementsGrid = styled.div`
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+  margin-bottom: 1.75rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.15rem;
+  }
+`;
+
+const AchievementHeadline = styled.span`
+  font-family: 'Quicksand', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
   line-height: 1.2;
-  color: rgba(255, 255, 255, 0.8);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  white-space: nowrap;
+  background: linear-gradient(90deg, var(--accent-start), var(--accent-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 `;
 
-const TagDetail = styled.span`
-  margin-left: 0.25rem;
-  font-size: 10px;
-  opacity: 0.45;
+const AchievementDetail = styled.p`
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.65);
+`;
+
+const SkillCard = styled(Card)`
+  gap: 0.6rem;
+  padding: 1.1rem 1.25rem;
+`;
+
+const SkillList = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  column-gap: 1.75rem;
+  row-gap: 0.35rem;
+
+  @media (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+`;
+
+const SkillRow = styled.li`
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.85);
+`;
+
+const SkillLeader = styled.span`
+  flex: 1;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.16);
+  transform: translateY(-3px);
+`;
+
+const SkillMeta = styled.span`
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.45);
+  white-space: nowrap;
 `;
 
 const SkillsSection: React.FC<Props> = ({ timeOfDay }) => {
@@ -218,13 +286,50 @@ const SkillsSection: React.FC<Props> = ({ timeOfDay }) => {
         viewport={{ once: true }}
         transition={{ duration: 0.4 }}
       >
-        <Title $day={isDay}>Skills</Title>
-        <Subtitle>Things I'm good at</Subtitle>
+        <Title $day={isDay}>Skills & Achievements</Title>
+        <Subtitle>Track record and toolbox</Subtitle>
       </Header>
 
+      <GroupLabel
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.35 }}
+      >
+        Best Achievements
+      </GroupLabel>
+      <AchievementsGrid>
+        {ACHIEVEMENTS.map((achievement, i) => (
+          <Card
+            key={achievement.headline}
+            style={accents}
+            onMouseMove={onCardMove}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{
+              duration: 0.45,
+              delay: i * 0.07,
+              ease: [0.25, 0.1, 0.25, 1],
+            }}
+          >
+            <AchievementHeadline>{achievement.headline}</AchievementHeadline>
+            <AchievementDetail>{achievement.detail}</AchievementDetail>
+          </Card>
+        ))}
+      </AchievementsGrid>
+
+      <GroupLabel
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.35 }}
+      >
+        Toolbox
+      </GroupLabel>
       <Grid>
         {SKILL_GROUPS.map((group, i) => (
-          <Card
+          <SkillCard
             key={group.title}
             style={accents}
             onMouseMove={onCardMove}
@@ -238,15 +343,20 @@ const SkillsSection: React.FC<Props> = ({ timeOfDay }) => {
             }}
           >
             <GroupName>{group.title}</GroupName>
-            <TagsWrap>
+            <SkillList>
               {group.skills.map((skill) => (
-                <Tag key={skill.name}>
+                <SkillRow key={skill.name}>
                   {skill.name}
-                  {skill.desc && <TagDetail>· {skill.desc}</TagDetail>}
-                </Tag>
+                  {skill.desc && (
+                    <>
+                      <SkillLeader aria-hidden />
+                      <SkillMeta>{skill.desc}</SkillMeta>
+                    </>
+                  )}
+                </SkillRow>
               ))}
-            </TagsWrap>
-          </Card>
+            </SkillList>
+          </SkillCard>
         ))}
       </Grid>
     </Section>

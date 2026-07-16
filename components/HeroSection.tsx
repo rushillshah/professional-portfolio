@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect, useRef } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { motion } from 'framer-motion';
-import { GitHubIcon, LinkedInIcon } from './icons';
+import { GitHubIcon, LinkedInIcon, NpmIcon, XIcon } from './icons';
 import {
   FiMail,
   FiUser,
@@ -19,10 +19,9 @@ function getModeByHour(h: number): DayMode {
 }
 
 const STATS = [
-  { value: '300k+', label: 'PDF exports shipped', link: 'projects' },
-  { value: '3M+', label: 'records synced across CRMs', link: 'projects' },
-  { value: '1,455+', label: 'GitHub contributions since Jan', link: 'skills' },
-  { value: '2', label: 'hackathons hosted', link: 'projects' },
+  { value: '~$300k', label: 'generated at candidate.ly', link: 'projects' },
+  { value: 'Crucibl', label: 'scaling institution intelligence', link: 'projects' },
+  { value: '5,000+', label: 'npm package downloads', link: 'projects' },
 ];
 
 const TILES = [
@@ -136,14 +135,58 @@ const Title = styled.h1<{ day: boolean }>`
   }
 `;
 
-const Subtitle = styled.p`
+const RoleBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+`;
+
+const RoleLine = styled.p`
   margin: 0;
-  font-size: 0.92rem;
-  letter-spacing: 0.03em;
-  color: rgba(255, 255, 255, 0.6);
+  font-family: 'Quicksand', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.92);
 
   @media (max-width: 767px) {
-    font-size: 0.85rem;
+    font-size: 0.98rem;
+  }
+`;
+
+const RoleCompany = styled.span<{ $day: boolean }>`
+  background: ${({ $day }) =>
+    $day
+      ? 'linear-gradient(90deg,#ffdd80,#ff9f43)'
+      : 'linear-gradient(90deg,#a78bfa,#6ee7ff)'};
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+`;
+
+const RoleBlurb = styled.p`
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.62);
+  max-width: 52ch;
+
+  @media (max-width: 767px) {
+    font-size: 0.82rem;
+    margin-inline: auto;
+  }
+`;
+
+const MetaRow = styled.p`
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+
+  @media (max-width: 767px) {
+    font-size: 0.68rem;
   }
 `;
 
@@ -402,10 +445,34 @@ const HeroSection: React.FC<Props> = ({ mode }) => {
             >
               <LinkedInIcon />
             </IconLink>
+            <IconLink
+              href="https://www.npmjs.com/~rushillshah"
+              aria-label="npm"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <NpmIcon />
+            </IconLink>
+            <IconLink
+              href="https://x.com/rushillshah"
+              aria-label="X"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <XIcon />
+            </IconLink>
           </SocialRow>
         </NameRow>
 
-        <Subtitle>CodeWiser | Candidately | UIUC ECE '22 | Builder</Subtitle>
+        <RoleBlock>
+          <RoleLine>
+            Cofounder <RoleCompany $day={day}>@ Crucibl</RoleCompany>
+          </RoleLine>
+          <RoleBlurb>
+            Building institution intelligence for Indian businesses.
+          </RoleBlurb>
+          <MetaRow>Candidately&ensp;·&ensp;UIUC ECE '22&ensp;·&ensp;Builder</MetaRow>
+        </RoleBlock>
 
         <Divider day={day} />
 
