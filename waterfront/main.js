@@ -1,4 +1,4 @@
-import { createMonsoon, conditions } from './monsoon.js'
+import { createMonsoon, conditions, weatherLifetime } from './monsoon.js'
 import { shoreline } from './shoreline.js'
 import SunCalc from 'suncalc'
 import { litDisc, moonAt } from './astronomy.js'
@@ -30,7 +30,6 @@ function waterfront(){
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const monsoon=createMonsoon(get('.monsoon'),reduce)
   const weatherButtons=[...root.querySelectorAll('[data-weather]')]
-  const selectedWeather=()=>prefs.forecast??localWeather??'clear'
   const ambientLevel=.20
   let ctx,master,tracks,enabled=true,day=1,weather=0
   const samples=['/birds.mp3','/breeze.mp3','/rain.mp3']
@@ -145,11 +144,10 @@ function waterfront(){
     const phase=distance<-48?'Night':distance<0?(morning?'Dawn':'Dusk'):distance<45?(morning?'Sunrise':'Sunset'):t<720?'Morning':'Afternoon'
     get('time').textContent=clock;get('.at-time').textContent=clock;slider.value=t;slider.setAttribute('aria-valuetext',clock)
     get('.rs-scene-label').textContent=phase
-    const mode=selectedWeather()
-    for(const button of weatherButtons)button.setAttribute('aria-pressed',String(button.dataset.weather===mode))
+    for(const button of weatherButtons)button.setAttribute('aria-pressed',String(button.dataset.weather===prefs.forecast))
     now.setAttribute('aria-pressed',String(live && prefs.forecast===null))
     now.title=localWeather?'Live Mumbai time and weather':'Live Mumbai time · weather unavailable'
-    get('.rs-art').setAttribute('aria-label','Bandra–Worli Sea Link, '+phase.toLowerCase()+', '+mode)
+    get('.rs-art').setAttribute('aria-label','Bandra–Worli Sea Link, '+phase.toLowerCase()+', '+(prefs.forecast??localWeather?.label??'weather unavailable'))
     updateDetails()
     mixAudio()
   }
@@ -233,13 +231,15 @@ function waterfront(){
   slider.oninput=()=>{cancelAnimationFrame(anim);prefs.time=slider.valueAsNumber;paint()}
   function transitionWeather(){
     cancelAnimationFrame(rainFrame)
-    const mode=selectedWeather()
+    const mode=prefs.forecast??localWeather?.mode
     const start=performance.now(),wasRain=rainAmount,wasCloud=cloudAmount
-    const wet=mode==='rain'?1:0,overcast=mode==='clear'?0:1
+    const wet=mode==='rain'?1:0
+    const overcast=prefs.forecast===null?(localWeather?.density??0):(mode==='clear'?0:1)
+    const cloudDelay=overcast<wasCloud ? .29 : 0
     function change(now){
       const p=reduce.matches?1:clamp((now-start)/1050)
       const ease=x=>x*x*(3-2*x)
-      cloudAmount=wasCloud+(overcast-wasCloud)*ease(clamp((p-(overcast?0:.29))/.71))
+      cloudAmount=wasCloud+(overcast-wasCloud)*ease(clamp((p-cloudDelay)/.71))
       rainAmount=wasRain+(wet-wasRain)*ease(clamp((p-(wet ? .29 : 0))/.71))
       paint()
       if(p<1)rainFrame=requestAnimationFrame(change)
@@ -256,16 +256,45 @@ function waterfront(){
     prefs.forecast=target
     transitionWeather()
   }
-  async function refreshWeather(){
-    try{
-      const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude=19.04&longitude=72.82&current=cloud_cover,precipitation,weather_code&timeformat=unixtime',
-        {signal:AbortSignal.timeout(8500),credentials:'omit',referrerPolicy:'no-referrer'})
-      localWeather=response.ok?conditions((await response.json()).current):null
-    }catch{localWeather=null}
+  const badge=get('#weather-badge'),reading=get('#weather-reading')
+  function displayWeather(report){
+    localWeather=report
+    badge.hidden=report?.temperature==null
+    if(report){
+      const {temperature,icon,label,stamp,layers}=report
+      const degrees=temperature===null?'':' · '+temperature+'°C'
+      const summary=label+degrees+' · '+prettyTime(stamp)+' IST'
+      badge.querySelector('span').textContent=icon
+      badge.querySelector('b').textContent=temperature===null?'':temperature+'°C'
+      badge.title='Mumbai · '+summary
+      badge.setAttribute('aria-label','Mumbai forecast, '+summary+'. Open scene settings')
+      reading.textContent='Mumbai forecast · '+summary+'. Clouds · '+layers+'.'
+    }else reading.textContent='Mumbai forecast unavailable. You can still preview the weather.'
     if(prefs.forecast===null)transitionWeather()
     else paint()
   }
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();resumeAudio()}else mixAudio()})
+  let fetchingWeather=false
+  async function refreshWeather(){
+    if(fetchingWeather)return
+    fetchingWeather=true
+    let report
+    try{
+      const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude=19.04&longitude=72.82&current=temperature_2m,is_day,weather_code,precipitation,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high&timeformat=unixtime',
+        {signal:AbortSignal.timeout(8500),credentials:'omit',referrerPolicy:'no-referrer'})
+      if(response.ok)report=conditions((await response.json()).current)
+    }catch{
+      // Retain a recent reading during transient network failures.
+    }finally{fetchingWeather=false}
+    if(report||!localWeather||Date.now()-localWeather.stamp>=weatherLifetime)displayWeather(report??null)
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){mixAudio();return}
+    const age=localWeather?Date.now()-localWeather.stamp:Infinity
+    if(age>=weatherLifetime)displayWeather(null)
+    if(age>=15*60000)refreshWeather()
+    paint()
+    resumeAudio()
+  })
 
   // Water
   // Tapered facets share a travelling swell, with more space between crests near the viewer.
@@ -545,7 +574,10 @@ function waterfront(){
   }
 
   startMotion();startNavigation();paint();startAudio();air();refreshWeather()
-  setInterval(()=>{if(prefs.time===null)paint()},15000)
+  setInterval(()=>{
+    if(localWeather&&Date.now()-localWeather.stamp>=weatherLifetime)displayWeather(null)
+    else if(prefs.time===null)paint()
+  },15000)
   setInterval(air,1800000)
   setInterval(refreshWeather,900000)
 }

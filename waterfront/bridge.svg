@@ -8,15 +8,35 @@
         </g>
         <pattern id="rsm-piers" width="42" height="40" patternUnits="userSpaceOnUse"><path d="M0 0H12L8 6V40H4V6Z" fill="var(--pier)"/></pattern>
         <radialGradient id="rsm-glow"><stop stop-color="var(--sun)" stop-opacity=".5"/><stop offset="1" stop-color="var(--sun)" stop-opacity="0"/></radialGradient>
-        <radialGradient id="moon-surface" cx="63%" cy="48%" r="65%">
-        <stop stop-color="#fff7dc"/><stop offset=".76" stop-color="#fbeaca"/><stop offset="1" stop-color="#e7d5b8"/>
-      </radialGradient>
+        <radialGradient id="moon-surface" gradientUnits="userSpaceOnUse" cx="9" cy="-4" r="49">
+          <stop stop-color="#fffbea"/><stop offset=".72" stop-color="#fff1d6"/><stop offset="1" stop-color="#e3cfad"/>
+        </radialGradient>
+        <radialGradient id="earthshine">
+          <stop stop-color="#43536c"/><stop offset=".84" stop-color="#64758c"/><stop offset="1" stop-color="#96a4b7"/>
+        </radialGradient>
+        <radialGradient id="lunar-halo">
+          <stop offset=".4" stop-color="#fff2cb"/><stop offset=".56" stop-color="#fff2cb" stop-opacity=".42"/><stop offset="1" stop-color="#fff2cb" stop-opacity="0"/>
+        </radialGradient>
       <linearGradient id="mist-color" x2="0" y2="1"><stop stop-color="var(--dust)" stop-opacity="0"/><stop offset="1" stop-color="var(--dust)"/></linearGradient>
       </defs>
       <path id="span-hit" role="button" tabindex="0" aria-label="Bandra–Worli Sea Link" class="hotspot" d="M0 252L473 241L579 143L676 219L772 111L889 232L1000 229V292H0Z" fill="transparent"/>
       <g id="rsm-day" class="hotspot" role="button" aria-label="Sunrise and sunset"><circle r="152" fill="url(#rsm-glow)" pointer-events="none"/><circle r="66" fill="var(--sun)"/></g>
-      <g id="rsm-night" class="hotspot" role="button" aria-label="Moon phase"><g class="moon-disc"><circle r="45" fill="transparent"/><circle pointer-events="none" id="moon-glow" r="100" fill="url(#rsm-glow)" opacity=".27"/><circle r="40" fill="#18243a"/>
-        <path id="moonLight" fill="url(#moon-surface)"/></g></g>
+      <g id="rsm-night" class="hotspot" role="button" aria-label="Moon phase"><g class="moon-disc">
+        <circle r="45" fill="transparent"/>
+        <circle pointer-events="none" id="moon-glow" r="100" fill="url(#lunar-halo)"/>
+        <g id="lunar-face">
+          <circle r="40" fill="url(#earthshine)"/>
+          <path id="moonLight" fill="url(#moon-surface)"/>
+          <g fill="#52556a" opacity=".09">
+            <path d="M-34 -7L-31 -14L-25 -17L-23 -20Q-21 -22 -19 -21C-15 -30 -4 -27 -4 -19L-7 -16L-5 -12L-10 -9L-13 -10L-16 -8L-19 -8L-20 -1L-25 0L-24 6L-28 10L-32 7L-31 3L-34 1Z"/>
+            <path d="M2 -16Q8 -23 15 -16L14 -12L18 -9L21 -10L24 -7L22 -3L26 1L29 1L28 9L23 8L20 4L16 5L18 1L13 -1L9 0L7 -7L10 -8L3 -11Z"/>
+            <ellipse cx="28" cy="-15" rx="3.5" ry="5"/>
+            <circle cx="-15" cy="6" r="3.5"/><circle cx="-18" cy="12" r="2.5"/>
+            <circle cx="9" cy="19" r="2"/><circle cx="18" cy="12" r="3"/>
+          </g>
+          <circle r="39.55" fill="none" stroke="#f6f5ec" stroke-opacity=".62" stroke-width=".9"/>
+        </g>
+      </g></g>
       <g class="rs-flock" fill="var(--pier)"></g>
       <g id="rsm-city"></g>
       <g id="rsm-windows"></g>

@@ -69,6 +69,12 @@ body{font-optical-sizing:none;height:100dvh;overflow:hidden;--edge:max(5.5vw,(10
 #views{position:fixed;z-index:2;left:var(--edge);top:var(--head);bottom:var(--base);right:var(--edge);display:flex;align-items:center;pointer-events:none}
 [data-pane=home]{width:100%;margin-bottom:14dvh;animation:land .8s var(--ease) backwards}
 h1{font-size:clamp(70px,min(8.6vw,14dvh),172px);line-height:1.03;font-weight:650;letter-spacing:-.046em;word-spacing:.035em;margin-left:-.055em}
+.intro-name{display:flex;align-items:center;gap:clamp(12px,1.45vw,26px)}
+#weather-badge{display:flex;align-items:center;gap:.38em;pointer-events:auto;line-height:1.1;font-size:clamp(16px,1.4vw,24px);white-space:nowrap;border-radius:.5em}
+#weather-badge b{font-weight:550;letter-spacing:-.035em}
+#weather-badge span{font-size:1.42em;transition:transform .45s var(--ease)}
+#weather-badge:is(:hover,:focus-visible) span{transform:translateY(-3px) rotate(-9deg)}
+#details #weather-reading{margin:0 0 5px;color:#fff;text-wrap:pretty}
 .bio p{font-size:clamp(21px,min(2.15vw,4dvh),40px);margin-top:.74em;letter-spacing:-.026em;font-weight:480;line-height:1.22}
 
 .social{margin-top:clamp(21px,3.6dvh,46px);font-size:clamp(18px,1.46vw,25px)}
@@ -218,7 +224,9 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  body{--edge:5vw;--head:clamp(72px,10dvh,92px);--base:calc(82px + env(safe-area-inset-bottom));--foot:max(13px,env(safe-area-inset-bottom))}
  .actions{gap:6px;font-size:12px}.actions button{min-width:40px;min-height:40px;padding:0 10px;gap:5px}.actions #config,.actions #rs-sound{width:40px;height:40px}.actions #air .ico{width:15px}.portrait{width:38px;height:38px}.bar{gap:9px}.timebox,.timebox time{font-size:12px}
  #details{margin:var(--head) 4vw 0 0;padding:15px 20px 21px;max-height:calc(100dvh - var(--head) - 10px)}
- h1{font-size:min(14.4vw,9.7dvh);font-weight:660}
+ .intro-name{gap:2.5vw}
+ #weather-badge{flex-direction:column;justify-content:center;gap:.1em;width:44px;font-size:clamp(13px,3.5vw,16px)}
+ h1{font-size:min(13.55vw,9.7dvh);font-weight:660}
  .bio p{font-size:clamp(18px,5.35vw,24px);margin-top:.86em}
  .social a{min-height:48px}.social{margin-top:23px}
  footer nav{width:min(100%,510px)}

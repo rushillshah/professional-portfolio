@@ -13,6 +13,7 @@ const references=[
   ['2026-12-17T12:00Z',52.94233,64.848626,-22.689,'Waxing gibbous'],
   ['2026-12-24T02:00Z',99.90630,-2.918713,-13.561,'Full moon'],
   ['2026-12-25T18:00Z',95.41603,48.706266,86.351,'Waning gibbous'],
+  ['2026-12-25T18:30Z',95.34534,55.436186,83.846,'Waning gibbous'],
   ['2026-12-31T01:00Z',47.33778,61.834815,152.065,'Waning crescent']
 ]
 for(const [utc,lit,elevation,angle,name] of references){

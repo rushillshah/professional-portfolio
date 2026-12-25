@@ -21,7 +21,8 @@ export function createMonsoon(canvas,reduce){
   }
   function paintBand(band,light,dark){
     const {level,period,lobes,edge}=band
-    const floor=depth*(.20+level*.21)
+    const thickness=.4+.6*clouds
+    const floor=depth*(.20+level*.21)*thickness
     edge.fill(floor)
     for(const lobe of lobes){
       const x=((lobe.x+clock*(3+level*2.3))%period)-250
@@ -30,7 +31,7 @@ export function createMonsoon(canvas,reduce){
       const right=Math.min(edge.length,Math.ceil((x+radius)/2))
       for(let i=left;i<right;i++){
         const t=(i*2-x)/radius
-        const y=floor+fall*Math.sqrt(Math.max(0,1-t*t))+.08*depth*Math.sin(x*.014+level)
+        const y=floor+thickness*(fall*Math.sqrt(Math.max(0,1-t*t))+.08*depth*Math.sin(x*.014+level))
         edge[i]=Math.max(edge[i],y)
       }
     }
@@ -155,10 +156,31 @@ export function createMonsoon(canvas,reduce){
   }
 }
 
+export const weatherLifetime=45*60000
+const validCover=n=>Number.isFinite(n)&&n>=0&&n<=100
+
 export function conditions(current,now=Date.now()){
-  if(!current||!Number.isFinite(current.time)||Math.abs(now-current.time*1000)>2*3600000||
-     !Number.isFinite(current.cloud_cover)||current.cloud_cover<0||current.cloud_cover>100||
-     !Number.isFinite(current.precipitation)||current.precipitation<0)return null
-  const wet=current.precipitation>0 || (current.weather_code>=51&&current.weather_code<=67) || (current.weather_code>=80&&current.weather_code<=99)
-  return wet?'rain':current.cloud_cover>=50?'cloudy':'clear'
+  if(!current)return null
+  const {time,weather_code:code,precipitation,cloud_cover:total,cloud_cover_low:low,
+    cloud_cover_mid:mid,cloud_cover_high:high,temperature_2m:temp,is_day:day}=current
+  const stamp=time*1000
+  if(!Number.isFinite(time)||now-stamp>=weatherLifetime||stamp-now>5*60000||
+     !Number.isInteger(code)||code<0||code>99||!validCover(total)||
+     !Number.isFinite(precipitation)||precipitation<0)return null
+  const wet=precipitation>0 || (code>=51&&code<=67) || (code>=80&&code<=99)
+  const layered=[low,mid,high].every(validCover)
+  // Weight by visual density. Total cover includes thin, high cloud over an otherwise open sky.
+  const density=layered?Math.min(total,low+.62*mid+.18*high):total
+  const highOnly=layered&&high>=25&&low<10&&mid<10
+  let label,icon
+  if(code>=95){label='Thunderstorms';icon='⛈️'}
+  else if(wet){label=code>=51&&code<=57?'Drizzle':'Rain';icon='🌧️'}
+  else if(code===45||code===48){label='Fog';icon='🌫️'}
+  else if(highOnly){label='High clouds';icon=day?'🌤️':'☁️'}
+  else if(total>=80){label='Overcast';icon='☁️'}
+  else if(total>=25){label='Partly cloudy';icon=day?'⛅':'☁️'}
+  else{label=total?'Mostly clear':'Clear';icon=day?'☀️':'✨'}
+  return {stamp,label,icon,temperature:Number.isFinite(temp)?Math.round(temp):null,
+    mode:wet?'rain':total>=25?'cloudy':'clear',density:wet?1:density/100,
+    layers:layered?low+'% low, '+mid+'% middle, '+high+'% high':total+'% cloud cover'}
 }
