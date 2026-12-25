@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { seaBirds } from '../flight.js'
-import { carFact } from '../mumbai.js'
+import { carFact, hazeFact } from '../mumbai.js'
 
 test('Flocks travel in opposite directions, glide between strokes and leave the bay',()=>{
   const birds=[]
@@ -25,4 +25,15 @@ test('The per-car example uses the displayed fuel economy over 10 km',()=>{
   const kmPerLitre=Number(detail.match(/(\d+)\s*km\/L/)[1])
   assert.ok([10,12,15].includes(kmPerLitre))
   assert.ok(title.includes((2.35*10/kmPerLitre).toFixed(2)+' kg CO₂'))
+})
+
+test('Haze explains the Indian AQI bands and the time in Mumbai',()=>{
+  const stamp=Date.UTC(2026,11,25,18,30)
+  for(const [value,category] of [[0,'Good'],[50,'Good'],[51,'Satisfactory'],[100,'Satisfactory'],
+    [101,'Moderate'],[200,'Moderate'],[201,'Poor'],[300,'Poor'],[301,'Very poor'],[400,'Very poor'],[401,'Severe'],[500,'Severe']]){
+    const fact=hazeFact({value,stamp,count:17})
+    assert.equal(fact.title,'Mumbai AQI '+value+' · '+category)
+    assert.match(fact.source,/17 stations.*26 Dec.*12:00.*IST/)
+  }
+  assert.match(hazeFact(null).source,/No recent AQI/)
 })

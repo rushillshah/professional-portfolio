@@ -1,4 +1,4 @@
-import { carFact, cityFacts } from './mumbai.js'
+import { carFact, cityFacts, hazeFact } from './mumbai.js'
 import { seaBirds } from './flight.js'
 import { createMonsoon, conditions, weatherLifetime } from './monsoon.js'
 import { shoreline } from './shoreline.js'
@@ -190,7 +190,9 @@ function waterfront(){
     return lunarState
   }
   let hazeLevel=0
-  function haze(value) {
+  function haze(reading) {
+    setFact(get('#haze-hit'),hazeFact(reading))
+    const value=reading?.value??null
     hazeLevel=value===null?0:clamp((value-25)/260)
     root.style.setProperty('--smog',hazeLevel*.4)
     get('#rsm-city').style.opacity=.82-hazeLevel*.35
@@ -218,7 +220,7 @@ function waterfront(){
       const {value,stamp,count}=mumbaiMedian((await res.json()).data,Date.now())
       cityAir.textContent=airButton.textContent='AQI '+value
       status.textContent='AQI '+value+' · '+count+' stations · '+prettyTime(stamp)+' IST'
-      haze(value)
+      haze({value,stamp,count})
     }catch{
       status.textContent='No recent Mumbai reading available. Haze is off.'
       cityAir.textContent=airButton.textContent='AQI —'
@@ -407,6 +409,7 @@ function waterfront(){
   }
   for(const [id,fact] of Object.entries(cityFacts))setFact(get('#'+id),fact)
   labels.set(cars,'Mumbai traffic')
+  setFact(get('#haze-hit'),{...hazeFact(null),source:'Checking Mumbai stations…'})
   let activeSpot=null,pinned=false,hoverDelay,hoverPoint
   function dismiss(){
     clearTimeout(hoverDelay)
@@ -458,7 +461,7 @@ function waterfront(){
       if(e.pointerType!=='mouse'||pinned)return
       clearTimeout(hoverDelay)
       hoverPoint=e
-      hoverDelay=setTimeout(()=>showDetails(el,hoverPoint),110)
+      hoverDelay=setTimeout(()=>showDetails(el,hoverPoint),el.id==='haze-hit'?260:110)
     })
     el.addEventListener('pointermove',e=>{
       if(e.pointerType!=='mouse'||pinned)return

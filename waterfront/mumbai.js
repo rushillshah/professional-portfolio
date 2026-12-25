@@ -1,5 +1,10 @@
 // The corresponding reports and assumptions are linked from Scene settings.
 export const cityFacts={
+  'piers-hit':{
+    title:'The Sea Link’s cement',
+    detail:'Making the cement alone may have released 65,000–72,000 tonnes of CO₂. That excludes steel, transport and construction on site.',
+    source:'Estimate · India’s 2010 cement average'
+  },
   'water-hit':{
     title:'Arabian Sea · Bandra',
     detail:'Near Bandra’s sewage outfall, biochemical oxygen demand reached 11 mg/L. The standard is below 3. More oxygen used to break down waste means less for marine life.',
@@ -30,5 +35,19 @@ export function carFact(){
     title:'One car · 10 km · ~'+kg+' kg CO₂',
     detail:'Tailpipe estimate for a petrol car at '+efficiency+' km/L. '+trip,
     source:'EPA fuel factor · TomTom Mumbai, 2025'
+  }
+}
+
+export function hazeFact(reading){
+  const detail='Tiny particles in the air scatter light. Humidity can amplify that effect and blur the skyline even more.'
+  if(!reading)return {title:'Haze over Mumbai',detail,source:'No recent AQI reading available'}
+  const {value,count,stamp}=reading
+  const bands=['Good','Satisfactory','Moderate','Poor','Very poor','Severe']
+  const category=bands[[50,100,200,300,400,500].findIndex(limit=>value<=limit)]
+  const time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).format(stamp)
+  return {
+    title:'Mumbai AQI '+value+' · '+category,
+    detail,
+    source:'Median of '+count+' stations · '+time+' IST'
   }
 }

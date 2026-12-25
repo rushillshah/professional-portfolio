@@ -20,6 +20,7 @@
         </radialGradient>
       <linearGradient id="mist-color" x2="0" y2="1"><stop stop-color="var(--dust)" stop-opacity="0"/><stop offset="1" stop-color="var(--dust)"/></linearGradient>
       </defs>
+      <path id="haze-hit" class="hotspot" tabindex="0" role="button" aria-label="Mumbai haze and air quality" fill="transparent" d="M0 151Q500 177 1000 125V286H0Z"/>
       <g id="rsm-day" class="hotspot" role="button" aria-label="Sunrise and sunset"><circle r="152" fill="url(#rsm-glow)" pointer-events="none"/><circle r="66" fill="var(--sun)"/></g>
       <g id="rsm-night" class="hotspot" role="button" aria-label="Moon phase"><g class="moon-disc">
         <circle r="45" fill="transparent"/>
@@ -48,6 +49,7 @@
       <g transform="matrix(1,-.024,0,1,0,276)">
         <path id="span-hit" role="button" tabindex="0" aria-label="Bandra–Worli Sea Link" class="hotspot" d="M0 -5H484L568 -108L579 -117L589 -108L653 -12H671L762 -138L772 -147L782 -138L887 -6H1000V12H0Z" fill="transparent"/>
         <path d="M0 0H1000V34H0Z" fill="url(#rsm-piers)"/>
+        <path id="piers-hit" class="hotspot" tabindex="0" role="button" aria-label="Sea Link construction emissions" fill="transparent" d="M0 3H1000V34H0Z"/>
         <path d="M0 -16H1000V-4H0Z" fill="url(#rsm-posts)"/>
         <g id="cars" class="hotspot" tabindex="0" role="button" aria-label="Traffic and car emissions in Mumbai">
           <rect x="0" y="-16" width="1000" height="17" fill="transparent"/>
