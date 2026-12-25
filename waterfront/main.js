@@ -511,6 +511,27 @@ function waterfront(){
         choice.addEventListener(type,showProjectName)
       }
     }
+    const interests=get('.more-interests')
+    function showInterest(button){
+      interests.querySelector('[data-open]')?.removeAttribute('data-open')
+      button?.setAttribute('data-open','')
+    }
+    for(const button of interests.querySelectorAll('button')){
+      button.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showInterest(button)})
+      button.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')showInterest()})
+      button.addEventListener('focus',()=>showInterest(button))
+      button.addEventListener('blur',()=>showInterest())
+      button.addEventListener('click',()=>{
+        button.focus({preventScroll:true})
+        showInterest(button)
+      })
+    }
+    interests.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&interests.querySelector('[data-open]')){
+        e.stopPropagation()
+        showInterest()
+      }
+    })
     const views=get('#views'),bar=get('nav i')
     const toggle=get('#skills-toggle'),skills=get('#technical-skills')
     function showSkills(open){
