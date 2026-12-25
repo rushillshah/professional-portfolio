@@ -91,7 +91,7 @@ h1{font-size:clamp(70px,min(8.6vw,14dvh),172px);line-height:1.03;font-weight:650
 .contact:is(:hover,:focus-visible) .wake{clip-path:inset(0)}
 .contact:active{transform:scale(.96)}
 footer.wrap{position:fixed;z-index:4;left:var(--edge);bottom:var(--foot);justify-content:space-between;pointer-events:none}
-footer nav,.dock,.pin,.sheet{pointer-events:auto;backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%);box-shadow:0 12px 40px #07132919,inset 0 1px 0 #ffffff25;border:1px solid #ffffff47;color:white;background:linear-gradient(120deg,#1c304893,#0b1527ad)}
+footer nav,.dock,.sheet{pointer-events:auto;backdrop-filter:blur(26px) saturate(135%);-webkit-backdrop-filter:blur(26px) saturate(135%);box-shadow:0 12px 40px #07132919,inset 0 1px 0 #ffffff25;border:1px solid #ffffff47;color:white;background:linear-gradient(120deg,#1c304893,#0b1527ad)}
 footer nav,.dock{border-radius:60px;display:flex;gap:3px;position:relative;isolation:isolate;padding:5px}
 nav a{padding:0 clamp(13px,1.46vw,26px);height:clamp(46px,5.4dvh,58px);gap:.56em;font-size:clamp(14px,1.05vw,19px);font-weight:580;border-radius:40px;transition:color .34s,background .3s}
 footer nav,.dock{border:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -112,14 +112,7 @@ nav i{position:absolute;left:0;bottom:1px;height:5px;pointer-events:none;transit
 footer a .ico,.brand,.close .ico,.visit .ico{transition:transform .35s var(--ease)}
 .landscape{transition:transform 1.15s var(--ease)}
 body:not([data-view=home]) .landscape{transform:translateY(1.8dvh) scale(1.08)}
-.markers{position:fixed;inset:0;pointer-events:none;z-index:1}
-.pin{position:absolute;left:var(--at);bottom:calc(9dvh + var(--level,8.4vw) + var(--stem));width:max-content;white-space:nowrap;translate:-50%;display:flex;align-items:center;gap:9px;font-size:clamp(13px,1vw,18px);font-weight:600;padding:6px 14px 6px 6px;border-radius:50px;background:#102034b8;transition:background .42s,box-shadow .42s;animation:appear .6s var(--ease) .15s backwards}
-.pin:before,.pin:after{content:'';position:absolute;top:100%;left:50%;pointer-events:none}
-.pin:before{height:var(--stem);width:1px;background:linear-gradient(#ffffffd9,#ffffff85)}
-.pin:after{top:calc(100% + var(--stem));width:6px;height:6px;border-radius:100%;translate:-50% -50%;background:#fff;box-shadow:0 0 0 4px #fff3,0 0 15px #fff;transition:box-shadow .35s}
-.pin:nth-child(1){--at:47%;--level:8.5vw;--stem:clamp(34px,7vh,108px)}
 
-.pin:nth-child(2){--at:87%;--level:9.6vw;--stem:clamp(32px,6vh,104px);animation-delay:.31s}
 .brand{display:grid;place-items:center;width:31px;aspect-ratio:1;border-radius:50%;background:#f8f8f8;color:#172e40;overflow:hidden;flex:none}
 .brand img{width:73%;height:73%;object-fit:contain}
 .candidately img{width:100%;height:100%}
@@ -166,9 +159,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 .networks a{min-height:40px;font-size:.95em}
 
 @media(hover:hover){
- .pin:hover,.pin:focus-visible{background:#0d1b32f2;box-shadow:0 5px 24px #0e27433b}
- .pin:hover:after{box-shadow:0 0 0 9px #fff3,0 0 20px #fff}
- .pin:hover .brand{transform:scale(1.07)}
+
  .actions button:hover{transform:translateY(-3px);box-shadow:0 12px 32px #11243124}
  .actions button:hover:before{animation:sheen .75s var(--ease)}
  .stepper button:hover,.close:hover,.email-row button:hover{background-color:#ffffff24}
@@ -179,15 +170,13 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 @media(max-width:1100px){
  .sheet{width:min(60vw,588px)}.wrap{width:92%}body{--edge:4vw}
  nav a{padding-inline:11px}.dock a{width:36px}
- .pin:nth-child(2){--at:86%}
+
 }
 @media(max-width:960px){
- .pin{padding:5px}.pin .brand{width:36px}.pin>span+span{display:none}
+
  .dock{gap:0}.dock a{width:34px}
  .sheet{width:min(62vw,550px)}
  .project-switch .brand{width:38px}
- .pin:is(:hover,:focus-visible)>span+span{display:block;position:absolute;bottom:calc(100% + 8px);padding:6px 12px;background:#122239ed;border:1px solid #ffffff42;border-radius:30px}
- .pin:first-child>span+span{left:0}.pin:last-child>span+span{right:0}
 
 }
 @media(max-width:810px){
@@ -197,15 +186,13 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 }
 @media(max-aspect-ratio:6/5){
  .landscape{width:125%;left:-21%;bottom:10dvh}
- .pin{bottom:calc(10dvh + 10.6vw + var(--stem))}
- .pin:nth-child(1){--at:33%}.pin:nth-child(2){--at:87%}
+
  .bio .cityline{max-width:26em}
  [data-pane=home]{margin-bottom:19dvh}
 }
 @media(max-aspect-ratio:4/5){
  .landscape{width:154%;left:-50%;bottom:12dvh}
- .pin{bottom:calc(12dvh + 13.2vw + var(--stem))}
- .pin:nth-child(1){--at:21%;--stem:8dvh}.pin:nth-child(2){--at:82%;--stem:7dvh}
+
  [data-pane=home]{margin-bottom:27dvh}
  .sheet{width:min(100%,560px)}
  #views{align-items:flex-start}
@@ -232,7 +219,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .headline span{font-size:13px}.headline{gap:6px 12px}
  .visit{font-size:.86em}.entry{gap:12px}
  .email-row{font-size:14px;padding:7px 0}.email-row a{gap:8px}
- .pin .brand{width:33px}
+
 }
 @media(max-width:480px){
  [data-pane=home]{margin:5dvh 0 0}
@@ -254,14 +241,14 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .actions #air svg{display:none}.timebox,.timebox time{font-size:11px}.portrait{width:35px;height:35px}.actions button{padding:0 9px;min-width:38px}.actions{gap:4px}
  .bio .cityline{font-size:15px}
  .email-row a .ico,.visit .ico{display:none}.email-row{font-size:13px}
- .pin .brand{width:31px}
+
 }
 @media(max-width:550px) and (max-height:700px){
  [data-pane=home]{margin:1.8dvh 0 0}
  .social{margin-top:16px}.social a{min-height:44px}
- .pin:nth-child(n){--stem:4.8dvh}
+
  .landscape{bottom:13dvh}
- .pin{bottom:calc(13dvh + 13vw + var(--stem))}
+
 }
 @media(max-width:480px) and (max-height:615px){
  body{--base:76px;--head:64px;--foot:9px}
@@ -277,10 +264,10 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 }
 @media(min-aspect-ratio:17/10){
  [data-pane=home]{margin-bottom:20dvh}
- .pin:nth-child(1){--at:44%;--stem:4dvh}
+
 }
 @media(min-aspect-ratio:2/1){
- .landscape{scale:1 .81}.pin{bottom:calc(9dvh + 6.8vw + var(--stem))}
+ .landscape{scale:1 .81}
  .bio .cityline{max-width:38vw}
 }
 @media(max-height:560px) and (orientation:landscape){
@@ -299,10 +286,10 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .stepper{bottom:15px}.subnav{position:absolute;left:30%;top:12px}
  .entry{margin-top:9px;gap:8px}.entry p{margin:0}
  .networks{margin:.6em 0;grid-template-columns:repeat(4,1fr)}
- .email-row{margin:9px 0}.pin:nth-child(n){--stem:4dvh}
- .pin:nth-child(1){--at:48%}
+ .email-row{margin:9px 0}
+
 }
-@media(max-width:1160px){.pin:nth-child(2){--at:86%}}
+
 @media(max-width:385px){
  .metric{gap:9px}.metric strong{font-size:1.52em}.metric span{font-size:12px}
  .headline span{font-size:12px}
@@ -334,9 +321,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .bio p{margin-top:5px}.social{margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-.pin{margin-bottom:var(--lift,0px)}
-.pin:before{height:calc(var(--stem) + var(--lift,0px))}
-.pin:after{top:calc(100% + var(--stem) + var(--lift,0px))}
+
 @media(orientation:landscape) and (max-height:355px){
  body{--head:50px;--base:54px;--foot:5px}
  footer nav{padding:3px}nav i{bottom:-2px}
@@ -398,14 +383,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);mask-composite:exclude;
  opacity:.72;transition:--trace .32s ease-out,opacity .28s
 }
-.pin .preview,.project-switch a:after,.dock a:after{pointer-events:none}
-.pin .preview{
- position:absolute;bottom:calc(100% + 9px);left:50%;translate:-50% 5px;
- font:550 13px/1.2 "DM Sans",sans-serif;letter-spacing:-.01em;
- white-space:nowrap;pointer-events:none;opacity:0;border:1px solid #fff4;
- border-radius:14px;padding:8px 12px;background:#0c1c32ed;color:#fff;
- box-shadow:0 10px 24px #11192f1c;transition:opacity .22s,translate .34s var(--ease);z-index:5
-}
+.project-switch a:after,.dock a:after{pointer-events:none}
 /* The links share the waterline with the active tab. */
 .dock a:before{content:attr(aria-label);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translate(-50%,5px);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none;opacity:0;background:#10233bea;border-radius:7px;padding:5px 10px;transition:opacity .22s,transform .38s var(--ease)}
 .dock a:is(:hover,:focus-visible):before{opacity:1;transform:translate(-50%,0)}
@@ -420,15 +398,14 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 :is(.networks,.email-row,.dock) a:is(:hover,:focus-visible,:active) .ico{transform:translateY(-5px) rotate(-6deg)}
 :is(.networks,.email-row,.dock) a:is(:hover,:focus-visible,:active):after{transform:translateX(-50%) scale(1);opacity:.83}
 @media(max-width:360px){.email-row a:after{display:none}}
-.pin:last-child .preview{left:auto;right:0;translate:0 5px}
 
 .project-switch a,.milestones strong,.networks a .ico,.stepper button .ico{transition:transform .38s var(--ease),color .36s}
 .visit:after,.milestones a:after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#fff,#aeddfd79);transition:transform .42s var(--ease)}
 .networks a{width:fit-content}
-.pin:before{background-image:linear-gradient(180deg,#ffffff57,#fff,#fff6,#ffffff61);background-size:100% 230%;transition:background-position .6s var(--ease)}
+
 @media(hover:hover) and (pointer:fine){
  :is(.actions button,.project-switch a,.stepper button):is(:hover,:focus-visible):after{--trace:360deg;transition-duration:.6s}
- .pin:hover:before{background-position:0 100%}
+
  .project-switch a:is(:hover,:focus-visible){transform:translateY(-3px)}
  .visit:hover:after,.milestones a:hover:after{transform:scaleX(1)}
  .stepper button:last-child:hover .ico{transform:translateX(3px)}
@@ -436,11 +413,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .milestones a:hover strong{transform:translateX(5px);color:#bce7ff}
  #story a:hover{color:#c1eaff;text-decoration:underline}
 }
-@media(hover:hover) and (pointer:fine) and (min-width:961px){
- .pin:is(:hover,:focus-visible) .preview{opacity:1;translate:-50% 0}
- .pin:last-child:is(:hover,:focus-visible) .preview{translate:0 0}
-}
-@media(max-width:960px){.pin .preview{display:none}}
+
 @media(max-width:480px){
  .subnav{gap:3px}.subnav a{padding-inline:.78em}
  .milestones strong{font-size:1.54em}

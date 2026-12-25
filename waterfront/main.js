@@ -156,7 +156,6 @@ function waterfront(){
     now.setAttribute('aria-pressed',live)
     get('.rs-art').setAttribute('aria-label','Bandra–Worli Sea Link, '+phase.toLowerCase()+(prefs.rain?', raining':''))
     updateDetails()
-    queueMarkers()
     mixAudio()
   }
   const lunarPath=get('#moonLight')
@@ -405,36 +404,7 @@ function waterfront(){
   document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
 
   // Navigation
-  // Raise the project markers when a low sun or moon passes behind them.
-  const pins=[...root.querySelectorAll('.pin')]
-  let markerFrame
-  function queueMarkers(){
-    if(markerFrame||prefs.section!=='home')return
-    markerFrame=requestAnimationFrame(()=>{
-      markerFrame=null
-      if(prefs.section!=='home')return
-      const bodies=[sun,orb].filter(el=>el.getAttribute('aria-hidden')!=='true').map(el=>{
-        const rect=el.getBoundingClientRect()
-        return {x:rect.left+rect.width/2,y:rect.top+rect.height/2,radius:rect.width*(el===sun?66/304:40/200)}
-      })
-      const lifts=pins.map(pin=>{
-        const x=pin.offsetLeft,half=pin.offsetWidth/2
-        const bottom=pin.offsetTop+pin.offsetHeight+(parseFloat(pin.style.getPropertyValue('--lift'))||0)
-        let lift=0
-        for(const body of bodies){
-          const gap=Math.max(0,Math.abs(body.x-x)-half)
-          if(gap>body.radius+5)continue
-          const edge=Math.sqrt((body.radius+5)**2-gap**2)
-          if(bottom-pin.offsetHeight<body.y+edge)lift=Math.max(lift,bottom-body.y+edge)
-        }
-        return Math.max(0,Math.min(Math.round(lift),bottom-pin.offsetHeight-78))
-      })
-      pins.forEach((pin,i)=>pin.style.setProperty('--lift',lifts[i]+'px'))
-    })
-  }
   function startNavigation(){
-    window.addEventListener('resize',queueMarkers)
-    get('.landscape').addEventListener('transitionend',queueMarkers)
     const links=[...root.querySelectorAll('nav a')]
     const panes=[...root.querySelectorAll('[data-pane]')]
     const projects=[...root.querySelectorAll('[data-project]')]
@@ -468,11 +438,9 @@ function waterfront(){
       const tabs=[...next.querySelectorAll('.subnav a')]
       const current=tabs.find(link=>link.hash==='#'+page+'/'+sectionKey)||tabs[0]
       const wasHidden=next.hidden
-      const hadFocus=views.contains(document.activeElement)||get('.markers').contains(document.activeElement)
+      const hadFocus=views.contains(document.activeElement)
       dismiss()
       root.dataset.view=prefs.section=page
-      get('.markers').hidden=page!=='home'
-      if(page==='home')queueMarkers()
       panes.forEach(p=>p.hidden=p!==next)
       links.forEach(a=>select(a,a.hash==='#'+page))
       index=Math.max(0,projects.findIndex(p=>p.dataset.project===item))
