@@ -1,0 +1,552 @@
+import SunCalc from 'suncalc'
+
+function waterfront(){
+  const root=document.getElementById('rs-waterfront')
+  const get=s=>root.querySelector(s), slider=get('input'), sound=get('#rs-sound'), now=get('.rs-now'), rain=get('#rs-rain')
+  let rainAmount=0,rainFrame
+  const prefs={time:null,rain:false,section:'home'}
+  const clamp=t=>Math.min(1,Math.max(0,t))
+  const mix=(a,b,t)=>a.map((v,i)=>Math.round(v*(1-t)+b[i]*t))
+  const rgb=s=>s.match(/../g).map(v=>parseInt(v,16))
+  const theme={
+    midnight:'09132a 324569 102038 131e39 050d21 f7edc9',
+    twilight:'222046 ab6074 2d3858 442849 131834 ffb585',
+    afterglow:'aaa6da ff997d 767ba1 765579 262440 ff723c',
+    sunrise:'ffe1c7 f99b7d 97a3b6 816f85 342f49 ff6946',
+    noon:'c2e2f6 fff2d6 63aac0 558395 193948 fff8dc',
+    sunset:'ffdda6 fa966d 888a9e 775d76 302840 ff6035',
+    clouds:'9bb3c2 c2c7cf 5c879a 425c6f 152f44 e9eeee',
+    storm:'15202e 435768 26394b 213349 071321 abbdcd'
+  }
+  for(const key of Object.keys(theme))theme[key]=theme[key].split(' ').map(rgb)
+  const blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],clamp(t)))
+  let x=0,path='M0 286',windows='',stars=''
+  for(let i=0;x<1000;i++){
+    const w=6+((i*17)%12), h=7+((i*43)%31)+(x>861?((i*37)%82):0)
+    path+='V'+(286-h)+'h'+w+'v'+h+'h2'
+    for(let j=0;j<h-6;j+=6)for(let k=2;k<w-2;k+=4){
+      if(Math.sin(i*13+j*8+k)>0.25) windows+='M'+(x+k)+' '+(290-h+j)+'h1.8v2.2h-1.8Z'
+    }
+    x+=w+2
+  }
+  get('#rsm-city').setAttribute('d',path+'Z')
+  get('#rsm-windows').setAttribute('d',windows)
+  const make=(tag,obj)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in obj)el.setAttribute(k,obj[k]);return el}
+  for(let i=0;i<144;i++){
+    const cx=500+((i*311)%500),cy=(i*i*11%329)-150
+    get('#rsm-stars').append(make('circle',{cx,cy,r:.48+i%4*.23,opacity:.3+i%6*.1}))
+  }
+  const drops=get('.rs-drizzle')
+  const sheet=make('svg',{width:130,height:120,xmlns:'http://www.w3.org/2000/svg'})
+  for(let i=0;i<15;i++) sheet.append(make('path',{d:'M'+(6+i*53%124)+' '+(i*89%101)+'l-3 14',stroke:'#fff','stroke-width':1,opacity:.75}))
+  drops.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(sheet))+'")'
+  const ambientLevel=.20
+  let ctx,master,tracks,enabled=true,day=1,weather=0
+  const samples=['/birds.mp3','/breeze.mp3','/rain.mp3']
+  async function loopAudio(url){
+    const res=await fetch(url)
+    if(!res.ok)throw new Error('Could not load '+url)
+    const buffer=await ctx.decodeAudioData(await res.arrayBuffer())
+    const node=ctx.createBufferSource(),gain=ctx.createGain()
+    const fade=Math.round(1.6*buffer.sampleRate)
+    for(let channel=0;channel<buffer.numberOfChannels;channel++){
+      const data=buffer.getChannelData(channel)
+      for(let i=0;i<fade;i++){
+        const j=data.length-fade+i,theta=i/fade*Math.PI/2
+        data[j]=data[j]*Math.cos(theta)+data[i]*Math.sin(theta)
+      }
+    }
+    node.buffer=buffer;node.loop=true;node.loopStart=fade/buffer.sampleRate;node.loopEnd=buffer.duration
+    gain.gain.value=0;node.connect(gain);gain.connect(master);node.start(0,node.loopStart)
+    return gain
+  }
+  function mixAudio(){
+    if(!tracks)return
+    const levels=[day*.14*(1-weather*.94),(.51-day*.14)*(1-weather*.52),weather*.42]
+    tracks.forEach((track,i)=>track.gain.setTargetAtTime(levels[i],ctx.currentTime,.25))
+    const audible=enabled&&!document.hidden
+    master.gain.setTargetAtTime(audible?ambientLevel:0,ctx.currentTime,audible ? .32 : .035)
+  }
+  function labelSound(){
+    const playing=enabled&&ctx?.state==='running'
+    const name=playing?'Sound on':enabled?'Play sound':'Sound off'
+    sound.querySelector('span').textContent=name
+    sound.setAttribute('aria-label',name)
+    sound.setAttribute('aria-pressed',String(playing))
+    get('#rs-wave').setAttribute('d',playing?'M16 8q4 4 0 8M19 5q7 7 0 14':enabled?'M16 8v8l6-4z':'m16 9 6 6m0-6-6 6')
+  }
+  function resumeAudio(){
+    if(!enabled||!ctx||ctx.state==='running'||document.hidden)return
+    ctx.resume().catch(labelSound)
+  }
+  async function startAudio(){
+    try{
+      ctx=new (window.AudioContext||window.webkitAudioContext)()
+      master=ctx.createGain()
+      master.gain.value=0
+      master.connect(ctx.destination)
+      ctx.onstatechange=labelSound
+      labelSound()
+      // Autoplay may be suspended until an actual click, tap or key press.
+      tracks=await Promise.all(samples.map(loopAudio))
+      mixAudio()
+    }catch{
+      enabled=false
+      labelSound()
+      sound.disabled=true
+      get('#rs-alert').textContent='Sound is unavailable in this browser.'
+    }
+  }
+  sound.onclick=()=>{
+    enabled=!enabled||ctx.state!=='running'
+    resumeAudio()
+    labelSound()
+    mixAudio()
+  }
+  function allowAudio(event){
+    if(event.isTrusted&&!sound.contains(event.target))resumeAudio()
+  }
+  document.addEventListener('click',allowAudio,true)
+  document.addEventListener('keydown',allowAudio,true)
+  const min=d=>(d.getUTCHours()*60+d.getUTCMinutes()+330)%1440
+  function paint(){
+    const current=new Date(),t=prefs.time??min(current),live=prefs.time===null
+    const today=new Date(+current+330*60000)
+    today.setUTCHours(6,30,0,0)
+    const times=SunCalc.getTimes(today,19.04,72.82)
+    get('#rsm-day').dataset.detail='Sunrise '+prettyTime(times.sunrise)+' · Sunset '+prettyTime(times.sunset)+' IST'
+    const a=min(times.sunrise),b=min(times.sunset),f=(t-a)/(b-a)
+    const distance=Math.min(t-a,b-t),morning=f<.5
+    const warmth=morning?theme.sunrise:theme.sunset
+    day=clamp((distance+36)/57)
+    weather=rainAmount
+    let colors
+    if(distance < -34)colors=blend(theme.midnight,theme.twilight,(distance+84)/50)
+    else if(distance < -15)colors=blend(theme.twilight,theme.afterglow,(distance+34)/19)
+    else if(distance < 0)colors=blend(theme.afterglow,warmth,(distance+15)/15)
+    else colors=blend(warmth,theme.noon,(distance-12)/129)
+    if(weather)colors=blend(colors,blend(theme.storm,theme.clouds,day),.88*weather)
+    ;['sky','haze','sea','shore','pier','sun'].forEach((s,i)=>root.style.setProperty('--'+s,'rgb('+colors[i].join(',')+')'))
+    const [r,g,bl]=colors[0]
+    root.style.setProperty('--ink',r*.26+g*.64+bl*.1>126?'#112031':'#fff9f0')
+    root.classList.toggle('dark',distance < -20)
+    root.style.setProperty('--dust',day>.4?'#efdbb7':'#9fa6bf')
+    const instant=new Date(+today+(t-720)*60000)
+    const lunar=moon(instant)
+    const x=635+222*clamp(f),y=203-117*Math.sin(Math.PI*clamp(f))+Math.max(0,-distance)*3
+    const nx=690+160*clamp((t-b+(t<b?1440:0))/(1440-b+a))
+    function move(s,x,y,opacity){const item=get(s);item.setAttribute('transform','translate('+x+' '+y+')');item.style.opacity=clamp(opacity)}
+    move('#rsm-day',x,y,(distance+28)/28*(prefs.rain?0:1))
+    move('#rsm-night',nx,215-155*clamp(Math.sin(lunar.altitude)),clamp((6-distance)/32)*clamp(lunar.altitude*16)*(prefs.rain?0:1))
+    const sunlight=clamp((distance+24)/25)
+    const reflected=sunlight>.03?sunlight*.76:clamp(lunar.altitude*16)*lunar.fraction*.85
+    move('#rsm-glint',sunlight>.03?x:nx,0,prefs.rain?0:reflected)
+    get('#rsm-stars').style.opacity=prefs.rain?0:clamp((-distance-10)/56)*(1-hazeLevel*.82)
+    get('.rs-flock').style.opacity=prefs.rain?0:day
+    get('#rsm-lamps').style.opacity=1-day
+    get('#cars').style.setProperty('--lamps',1-day)
+    get('#cars').style.setProperty('--body',.45+day*.55)
+    get('#rsm-windows').style.opacity=Math.max(1-day,weather*.3)*.82
+    drops.hidden=!weather;drops.style.opacity=weather*.42
+    const clock=(Math.floor(t/60)%12||12)+':'+String(t%60).padStart(2,'0')+(t>=720?' PM':' AM')+' IST'
+    const phase=distance<-48?'Night':distance<0?(morning?'Dawn':'Dusk'):distance<45?(morning?'Sunrise':'Sunset'):t<720?'Morning':'Afternoon'
+    get('time').textContent=clock;get('.at-time').textContent=clock;slider.value=t;slider.setAttribute('aria-valuetext',clock)
+    get('.rs-scene-label').textContent=phase
+    rain.setAttribute('aria-pressed',prefs.rain);rain.querySelector('span').textContent=prefs.rain?'Rain on':'Rain'
+    now.setAttribute('aria-pressed',live)
+    get('.rs-art').setAttribute('aria-label','Bandra–Worli Sea Link, '+phase.toLowerCase()+(prefs.rain?', raining':''))
+    updateDetails()
+    queueMarkers()
+    mixAudio()
+  }
+  const lunarPath=get('#moonLight')
+  function moon(date) {
+    const {phase,fraction,angle}=SunCalc.getMoonIllumination(date)
+    const {parallacticAngle,altitude}=SunCalc.getMoonPosition(date,19.04,72.82)
+    const side=2*fraction-1
+    const name=phase<.018||phase>.982?'New moon':phase<.23?'Waxing crescent':phase<.27?'First quarter':phase<.48?'Waxing gibbous':phase<.52?'Full moon':phase<.73?'Waning gibbous':phase<.77?'Last quarter':'Waning crescent'
+    const label=name+' · '+Math.round(100*fraction)+'% lit'
+    lunarPath.setAttribute('d','M0 -40 A40 40 0 0 1 0 40 A'+Math.abs(40*side)+' 40 0 0 '+(side>0?1:0)+' 0 -40Z')
+    lunarPath.setAttribute('transform','rotate('+(-90-(angle-parallacticAngle)*180/Math.PI)+')')
+    get('#moon-glow').style.opacity=.31*fraction
+    const lunarFacts={
+      'New moon':'The sunlit face points away from us.',
+      'First quarter':'Half of the visible face is lit, and the lit part is growing.',
+      'Full moon':'The side facing us is almost entirely in sunlight.',
+      'Last quarter':'Half of the visible face is lit, and the lit part is shrinking.'
+    }
+    const detail=lunarFacts[name]||((fraction>.5?'More':'Less')+' than half is lit. The bright part '+(phase<.5?'grows':'shrinks')+' each night.')
+    const orb=get('#rsm-night')
+    orb.dataset.phase=label
+    orb.dataset.detail=detail
+    orb.setAttribute('aria-label',label)
+    get('#lunar').textContent=label+(altitude<0?' · Below the horizon':' · Above the horizon')
+    return {fraction,altitude}
+  }
+  let hazeLevel=0
+  function haze(value) {
+    hazeLevel=value===null?0:clamp((value-25)/260)
+    root.style.setProperty('--smog',hazeLevel*.4)
+    get('#rsm-city').style.opacity=.5-hazeLevel*.35
+    get('#mist').style.opacity=.62*hazeLevel
+  }
+  const airButton=get('#air span'),cityAir=get('#city-air'), status=get('#air-reading'),refresh=get('#refresh')
+  const prettyTime=t=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true}).format(t)
+  function mumbaiMedian(rows,at){
+    const valid=rows.filter(row=>row?.station&&typeof row.updated==='string'&&row.city==='Mumbai'&&row.state==='Maharashtra'&&Number.isFinite(row.aqi)&&row.aqi>=0&&row.aqi<=500)
+      .map(row=>({...row,time:Date.parse(row.updated.replace(' ','T')+'+05:30')}))
+      .filter(row=>row.time<=at+300000&&at-row.time<=4*3600000)
+    const stamp=Math.max(...valid.map(row=>row.time))
+    const values=[...new Map(valid.filter(row=>row.time===stamp).map(row=>[row.station,row.aqi])).values()].sort((a,b)=>a-b)
+    if(values.length<3)throw Error('Insufficient Mumbai stations')
+    const m=Math.floor(values.length/2)
+    const value=Math.round((values[m]+values[values.length-1-m])/2)
+    return {value,stamp,count:values.length}
+  }
+  async function air() {
+    if(refresh.disabled)return
+    refresh.disabled=true
+    try{
+      const res=await fetch('https://api.dharun.dev/v1/air-quality?city=Mumbai',{signal:AbortSignal.timeout(10000),credentials:'omit',referrerPolicy:'no-referrer'})
+      if(!res.ok)throw Error('AQI')
+      const {value,stamp,count}=mumbaiMedian((await res.json()).data,Date.now())
+      cityAir.textContent=airButton.textContent='AQI '+value
+      status.textContent='AQI '+value+' · '+count+' stations · '+prettyTime(stamp)+' IST'
+      haze(value)
+    }catch{
+      status.textContent='No recent Mumbai reading available. Haze is off.'
+      cityAir.textContent=airButton.textContent='AQI —'
+      haze(null)
+    }finally{refresh.disabled=false;paint()}
+  }
+  refresh.onclick=air
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  let anim
+  function smoothReturn(){
+    const from=prefs.time,to=min(new Date())
+    if(from===null||reduce.matches){prefs.time=null;paint();return}
+    cancelAnimationFrame(anim)
+    let t0=performance.now()
+    function step(start){
+      const p=clamp((start-t0)/850)
+      prefs.time=p<1?Math.round(from+(to-from)*p*p*(3-2*p)):null
+      paint()
+      if(p<1)anim=requestAnimationFrame(step)
+    }
+    anim=requestAnimationFrame(step)
+  }
+  slider.oninput=()=>{cancelAnimationFrame(anim);prefs.time=slider.valueAsNumber;paint()}
+  now.onclick=smoothReturn
+  rain.onclick=()=>{
+    prefs.rain=!prefs.rain
+    cancelAnimationFrame(rainFrame)
+    const start=performance.now(),from=rainAmount,to=prefs.rain?1:0
+    function change(now){
+      const progress=reduce.matches?1:clamp((now-start)/650)
+      rainAmount=from+(to-from)*progress
+      paint()
+      if(progress<1)rainFrame=requestAnimationFrame(change)
+    }
+    change(start)
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();resumeAudio()}else mixAudio()})
+
+  // Water
+  // Tapered facets share a travelling swell, with more space between crests near the viewer.
+  function seaSurface(){
+    const tint=(parent,fill,opacity)=>{const p=make('path',{fill,opacity});get(parent).append(p);return p}
+    const water=[tint('#ripples','var(--pier)',.115),tint('#ripples','var(--haze)',.22),tint('#ripples','var(--shore)',.15)]
+    const glints=[.14,.31,.48,.68].map(opacity=>tint('#rsm-glint','currentColor',opacity))
+    get('#rsm-glint').style.color='var(--sun)'
+    let seed=71
+    const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+    const patches=[]
+    for(let j=0;j<21;j++){
+      const depth=j/20,y=287+depth*38+depth*depth*134
+      const stride=25+depth*69
+      for(let x=-stride;x<1040;x+=stride){
+        patches.push([x+rand()*stride,y+rand()*(1+depth*8),stride*(.22+.7*rand()),depth,Math.floor(rand()*3),rand()*6.28])
+      }
+    }
+    const reflections=Array.from({length:116},(_,i)=>[rand()-.5,rand()*6.28,rand(),i/116])
+    const f=n=>Math.round(n*10)/10
+    function crest(x,y,w,h){
+      return 'M'+f(x-w)+' '+f(y)+'q'+f(w*.7)+' '+f(-h*1.32)+' '+f(w*2)+' '+f(h*.08)+'q'+f(-w*.82)+' '+f(h*.87)+' '+f(-w*2)+' '+f(-h*.08)+'Z'
+    }
+    let last=-1
+    return t=>{
+      if(t>0&&t-last<.05)return
+      last=t
+      const paths=['','',''],glow=['','','','']
+      for(const [x,y,w,z,k,phase] of patches){
+        const swell=Math.sin(phase+t*1.15),roll=Math.sin(x*.013+y*.32+t*1.3)
+        const width=w*(.65+.21*swell+.14*roll)
+        paths[k]+=crest(x+roll*(3+z*8),y+swell*(.72+z*2),width,(.58+4.7*z)*(.96+roll*.36+weather*.5))
+      }
+      for(const [offset,a,r,z] of reflections){
+        const sparkle=.5+.5*Math.sin(t*(1.54+r*1.3)+a)
+        const x=offset*(98-30*z)+Math.sin(t*.92+z*36)*7
+        const y=287+z*57+z*z*37+Math.sin(a+t*1.35)*1.38
+        const strength=(1-Math.abs(offset)*1.65)*(1-z)*(.42+.58*sparkle)
+        glow[Math.min(3,Math.floor(strength*5))]+=crest(x,y,(2+17*r)*(.18+sparkle)*(1-z*z),(.42+z*1.9)*(.32+sparkle))
+      }
+      water.forEach((path,i)=>path.setAttribute('d',paths[i]))
+      glints.forEach((path,i)=>path.setAttribute('d',glow[i]))
+    }
+  }
+
+  // Motion
+  function startMotion(){
+    const colors=['#bd4330','#325b7c','#e8e6da','#efac45','#4f786b','#374465','#bfcbc9','#b75b4e']
+    const fleet=[]
+    for(const direction of [-1,1]){
+      const offsets=direction===1?[7,88,122,215,350,415,496,572,631,754,872,907,987]:
+        [44,159,238,289,404,529,669,712,795,820,960]
+      offsets.forEach((x,i)=>{
+        const el=make('g',{}),body=make('g',{class:'body'}),beam=make('g',{class:'beam'})
+        const tint=colors[(i*3+direction+1)%colors.length]
+        const van=i%5===2
+        body.append(make('path',{fill:tint,d:van?'M-9 -1V-7Q-9 -8 -7 -8H3L7 -4L9 -3V-1Z':'M-8 -1V-4L-5 -5L-3 -7H3L6 -4L8 -3V-1Z'}))
+        body.append(make('path',{fill:'#102736',d:'M-2.6 -6.4H0V-4H-4.4ZM.9 -6.4H2.7L5 -4H.9Z'}))
+        for(const cx of [-5,5])body.append(make('circle',{cx,cy:-1.15,r:1.6,fill:'#122030'}))
+        beam.append(make('path',{d:'M8 -3L21 -2L8 -1Z',fill:'#fffdd4',opacity:.36}))
+        beam.append(make('circle',{cx:8,cy:-2.6,r:1.3,fill:'#fff9c6'}))
+        beam.append(make('circle',{cx:-8,cy:-2.5,r:1.1,fill:'#fc573b'}))
+        el.append(body,beam);get('#cars').append(el)
+        fleet.push({x,el,direction,scale:(direction<0?.72:.95)*(i%3===0?1.14:1)})
+      })
+    }
+    const birds=[[654,79,1],[696,65,.8],[617,96,.64],[720,110,.61]].map(([x,y,size],i)=>{
+      const el=make('path',{})
+      get('.rs-flock').append(el)
+      return {x,y,size,el,i}
+    })
+    const waves=seaSurface()
+    let last=-1000,start=performance.now()
+    function frame(now){
+      if (now-last<1000/36&&!reduce.matches)return
+      last=now
+      const t=reduce.matches?0:(now-start)/1000
+      waves(t)
+      for(const {x,el,direction,scale} of fleet){
+        const dx=((x+t*(direction===1?39:-29))%1040+1040)%1040-20
+        el.setAttribute('transform','translate('+dx.toFixed(2)+' '+(direction<0?-6:-3)+') scale('+(scale*direction)+' '+scale+')')
+      }
+      for(const {x,y,size,el,i} of birds){
+        const p=t*(.32+i*.034)+i*1.87,stroke=Math.sin(t*(7.4+i*.5)+i)*Math.pow(Math.max(0,Math.cos(p*1.91)),2)
+        const tip=-6+stroke*8,elbow=-5+stroke*3.4
+        const dx=x+68*Math.sin(p*.59)+9*Math.cos(p),dy=y+14*Math.sin(p)+4*Math.cos(p*2.1)
+        el.setAttribute('d','M0 2Q-5 '+elbow+' -15 '+tip+' Q-5 '+(elbow-3.2)+' 0 -1 Q5 '+(elbow-3.2)+' 15 '+tip+' Q5 '+elbow+' 0 2')
+        el.setAttribute('transform','translate('+dx+' '+dy+') rotate('+(12*Math.sin(p+.4))+') scale('+size+')')
+      }
+    }
+    let animation
+    function run(now){frame(now);if(!reduce.matches)animation=requestAnimationFrame(run)}
+    const visible=()=>{cancelAnimationFrame(animation);if(!document.hidden)run(performance.now())}
+    reduce.addEventListener('change',visible)
+    document.addEventListener('visibilitychange',visible)
+    visible()
+  }
+
+  // Details
+  const tip=get('#scene-tip'),sun=get('#rsm-day'),orb=get('#rsm-night'),bridge=get('#span-hit')
+  const labels=new Map([[bridge,'Bandra–Worli Sea Link'],[sun,'Mumbai today'],[orb,'Moon over Mumbai']])
+  bridge.dataset.detail='Across Mahim Bay, from Bandra in the north to Worli in the south.'
+  let activeSpot=null, pinned=false
+  function dismiss(){
+    if(activeSpot)activeSpot.removeAttribute('aria-describedby')
+    activeSpot=null
+    pinned=false
+    tip.hidden=true
+  }
+  function updateDetails(){
+    for(const el of [sun,orb]){
+      const visible=Number(el.style.opacity)>.1
+      el.setAttribute('aria-hidden',!visible)
+      el.setAttribute('tabindex',visible?'0':'-1')
+      if(!visible&&activeSpot===el)dismiss()
+    }
+    if(activeSpot){
+      tip.querySelector('b').textContent=activeSpot.dataset.phase||labels.get(activeSpot)
+      tip.querySelector('span').textContent=activeSpot.dataset.detail
+    }
+  }
+  function showDetails(el,event){
+    if(el.getAttribute('aria-hidden')==='true')return
+    if(activeSpot!==el)dismiss()
+    activeSpot=el
+    el.setAttribute('aria-describedby','scene-tip')
+    updateDetails()
+    tip.hidden=false
+    const box=el.getBoundingClientRect(),isBridge=el===bridge
+    const x=isBridge?(event.clientX||innerWidth*.56):box.left+box.width*.5
+    const y=isBridge?Math.min(event.clientY||box.top,box.top+8):box.top+box.height*.5
+    const gap=isBridge?22:Math.min(86,box.width*.24+12)
+    const above=y-gap-tip.offsetHeight
+    tip.style.left=Math.max(12,Math.min(innerWidth-tip.offsetWidth-12,x-tip.offsetWidth/2))+'px'
+    tip.style.top=Math.max(72,Math.min(innerHeight-tip.offsetHeight-10,above>72?above:isBridge?(event.clientY||box.top)+gap:y+gap))+'px'
+  }
+  for(const el of labels.keys()){
+    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showDetails(el,e)})
+    el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&el===activeSpot)dismiss()})
+    el.addEventListener('focus',e=>{if(el.matches(':focus-visible'))showDetails(el,e)})
+    el.addEventListener('blur',()=>{if(activeSpot===el)dismiss()})
+    el.addEventListener('click',e=>{
+      if(activeSpot===el&&pinned){dismiss();return}
+      showDetails(el,e);pinned=true
+    })
+    el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();showDetails(el,e)}
+    })
+  }
+  window.addEventListener('scroll',dismiss,{passive:true})
+  window.addEventListener('resize',dismiss)
+  document.addEventListener('pointerdown',e=>{if(!activeSpot?.contains(e.target))dismiss()})
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
+
+  // Navigation
+  // Raise the project markers when a low sun or moon passes behind them.
+  const pins=[...root.querySelectorAll('.pin')]
+  let markerFrame
+  function queueMarkers(){
+    if(markerFrame||prefs.section!=='home')return
+    markerFrame=requestAnimationFrame(()=>{
+      markerFrame=null
+      if(prefs.section!=='home')return
+      const bodies=[sun,orb].filter(el=>el.getAttribute('aria-hidden')!=='true').map(el=>{
+        const rect=el.getBoundingClientRect()
+        return {x:rect.left+rect.width/2,y:rect.top+rect.height/2,radius:rect.width*(el===sun?66/304:40/200)}
+      })
+      const lifts=pins.map(pin=>{
+        const x=pin.offsetLeft,half=pin.offsetWidth/2
+        const bottom=pin.offsetTop+pin.offsetHeight+(parseFloat(pin.style.getPropertyValue('--lift'))||0)
+        let lift=0
+        for(const body of bodies){
+          const gap=Math.max(0,Math.abs(body.x-x)-half)
+          if(gap>body.radius+5)continue
+          const edge=Math.sqrt((body.radius+5)**2-gap**2)
+          if(bottom-pin.offsetHeight<body.y+edge)lift=Math.max(lift,bottom-body.y+edge)
+        }
+        return Math.max(0,Math.min(Math.round(lift),bottom-pin.offsetHeight-78))
+      })
+      pins.forEach((pin,i)=>pin.style.setProperty('--lift',lifts[i]+'px'))
+    })
+  }
+  function startNavigation(){
+    window.addEventListener('resize',queueMarkers)
+    get('.landscape').addEventListener('transitionend',queueMarkers)
+    const links=[...root.querySelectorAll('nav a')]
+    const panes=[...root.querySelectorAll('[data-pane]')]
+    const projects=[...root.querySelectorAll('[data-project]')]
+    const choices=[...root.querySelectorAll('.project-switch a')]
+    const workLabel=get('#work-label')
+    function showProjectName(){
+      const active=choices.find(a=>a.matches(':hover, :focus-visible'))
+      workLabel.textContent=active?.getAttribute('aria-label')||'Selected work'
+    }
+    for(const choice of choices){
+      for(const type of ['pointerenter','pointerleave','focus','blur']){
+        choice.addEventListener(type,showProjectName)
+      }
+    }
+    const views=get('#views'),bar=get('nav i')
+    let index=0,first=true
+    function moveIndicator(){
+      const link=get('nav [aria-current]')
+      bar.style.width=link.offsetWidth+'px'
+      bar.style.transform='translateX('+link.offsetLeft+'px)'
+    }
+    function select(link,selected){
+      if(selected)link.setAttribute('aria-current','page')
+      else link.removeAttribute('aria-current')
+    }
+    function render(){
+      const [key,item]=location.hash.slice(1).split('/')
+      const next=panes.find(p=>p.dataset.pane===key)||panes[0]
+      const page=next.dataset.pane
+      const sectionKey=item==='interests'?'passions':item
+      const tabs=[...next.querySelectorAll('.subnav a')]
+      const current=tabs.find(link=>link.hash==='#'+page+'/'+sectionKey)||tabs[0]
+      const wasHidden=next.hidden
+      const hadFocus=views.contains(document.activeElement)||get('.markers').contains(document.activeElement)
+      dismiss()
+      root.dataset.view=prefs.section=page
+      get('.markers').hidden=page!=='home'
+      if(page==='home')queueMarkers()
+      panes.forEach(p=>p.hidden=p!==next)
+      links.forEach(a=>select(a,a.hash==='#'+page))
+      index=Math.max(0,projects.findIndex(p=>p.dataset.project===item))
+      projects.forEach((p,i)=>{p.hidden=i!==index;select(choices[i],i===index)})
+      get('#count').textContent=(index+1)+' / '+projects.length
+      for(const tab of tabs){
+        select(tab,tab===current)
+        document.getElementById(tab.getAttribute('aria-controls')).hidden=tab!==current
+      }
+      if(page==='work')showProjectName()
+      next.scrollTop=0
+      moveIndicator()
+      if(!first&&wasHidden&&hadFocus){
+        const dest=page==='home'?get('.contact'):next.querySelector('.close')
+        dest.focus({preventScroll:true})
+      }
+      if(!first&&!reduce.matches){
+        const target=wasHidden?next:next.querySelector('article:not([hidden])')
+        if(target)target.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'cubic-bezier(.2,.72,.24,1)'})
+      }
+      first=false
+      document.title=page==='home'?'Rushill Shah · Mumbai · Co-founder, Crucibl':(page==='work'?projects[index].querySelector('h2').textContent:current?.textContent||get('nav [aria-current]').textContent.trim())+' · Rushill Shah'
+    }
+    function step(dir){location.hash=choices[(index+dir+projects.length)%projects.length].hash}
+    get('.stepper button:first-child').onclick=()=>step(-1)
+    get('.stepper button:last-child').onclick=()=>step(1)
+    let touch
+    views.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true})
+    views.addEventListener('touchend',e=>{
+      if(!touch||prefs.section!=='work')return
+      const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY
+      if(Math.abs(dx)>58&&Math.abs(dx)>Math.abs(dy)*1.7)step(dx<0?1:-1)
+      touch=null
+    },{passive:true})
+    window.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||get('#details').matches(':popover-open'))return
+      if(e.key==='Escape'&&prefs.section!=='home'){location.hash='home';return}
+      const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
+      if(!dir)return
+      if(e.target.closest('nav,.subnav')){
+        const subnav=e.target.closest('.subnav')
+        const group=subnav?[...subnav.querySelectorAll('a')]:links
+        const a=group[(group.indexOf(e.target.closest('a'))+dir+group.length)%group.length]
+        a.focus();a.click()
+      }else if(prefs.section==='work'){
+        if(e.target.closest('.project-switch'))choices[(index+dir+choices.length)%choices.length].focus()
+        step(dir)
+      }else return
+      e.preventDefault()
+    })
+    const feedback=get('#copy-status')
+    let fade
+    get('#copy').onclick=async()=>{
+      const email=get('.email-row a')
+      try{
+        await navigator.clipboard.writeText(email.textContent.trim())
+        feedback.textContent='Email copied'
+      }catch{
+        const range=document.createRange()
+        range.selectNodeContents(email)
+        getSelection().removeAllRanges();getSelection().addRange(range)
+        feedback.textContent='Email selected. Use Copy to save it.'
+      }
+      clearTimeout(fade)
+      fade=setTimeout(()=>feedback.textContent='',2600)
+    }
+    render()
+    window.addEventListener('hashchange',render)
+    new ResizeObserver(moveIndicator).observe(get('nav'))
+    document.fonts.ready.then(moveIndicator)
+  }
+
+  startMotion();startNavigation();paint();startAudio();air()
+  setInterval(()=>{if(prefs.time===null)paint()},15000)
+  setInterval(air,1800000)
+}
+waterfront()

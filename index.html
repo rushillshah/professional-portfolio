@@ -1,96 +1,252 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Rushill Shah - Portfolio</title>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Serif+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Sono:wdth,wght@75..100,200..800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&display=swap" rel="stylesheet" />
-
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              heading: ['"Zen Antique Soft"', 'serif'],
-              body:    ['"Zen Antique Soft"', 'serif'],
-            },
-            colors: {
-              'main-text':     'white',
-              'sub-text':      'white',
-              'tertiary-text': 'white',
-              'card-bg':       'var(--global-card-color)',
-              sand: {},
-              stone: {},
-            }
-          }
-        }
-      }
-    </script>
-
-    <!-- ESM import map -->
-    <script type="importmap">
-    {
-      "imports": {
-        "react/": "https://esm.sh/react@^19.1.0/",
-        "react": "https://esm.sh/react@^19.1.0",
-        "react-dom/": "https://esm.sh/react-dom@^19.1.0/"
-      }
-    }
-    </script>
-
-    <link rel="preload" href="/assets/birds.mp3"     as="audio" type="audio/mpeg" crossorigin="anonymous" />
-    <link rel="preload" href="/assets/crickets.mp3"  as="audio" type="audio/mpeg" crossorigin="anonymous" />
-    <link rel="preload" href="/assets/snowfall.mp3"  as="audio" type="audio/mpeg" crossorigin="anonymous" />
-    <link rel="preload" href="/assets/rain.mp3"      as="audio" type="audio/mpeg" crossorigin="anonymous" />
-    <link rel="preload" href="/assets/thunder.mp3"   as="audio" type="audio/mpeg" crossorigin="anonymous" />
-
-    <script type="module">
-      const SOURCES = {
-        birds:    '/assets/birds.mp3',
-        crickets: '/assets/crickets.mp3',
-        snowfall: '/assets/snowfall.mp3',
-        rain:     '/assets/rain.mp3',
-        thunder:  '/assets/thunder.mp3',
-      };
-      const cache = {};
-      let warmed = false;
-
-      async function warmAudio() {
-        if (warmed) return; warmed = true;
-        await Promise.all(Object.entries(SOURCES).map(async ([key, url]) => {
-          try {
-            const res = await fetch(url, { cache: 'force-cache' });
-            const blob = await res.blob();
-            cache[key] = URL.createObjectURL(blob);
-          } catch {
-          }
-        }));
-      }
-
-      window.__audio = {
-        get: (key) => cache[key] ?? SOURCES[key],
-        revoke: () => { Object.values(cache).forEach(URL.revokeObjectURL); },
-        warm: warmAudio,
-      };
-
-      warmAudio();
-
-      window.addEventListener('beforeunload', () => window.__audio.revoke());
-    </script>
-
-    <link rel="stylesheet" href="/index.css">
-  </head>
-  <body class="bg-sand-100">
-    <div id="root"></div>
-    <script type="module" src="/index.tsx"></script>
-  </body>
-</html>
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://rushillshah.com/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:title" content="Rushill Shah · Mumbai · Co-founder, Crucibl">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://rushillshah.com/">
+<meta property="og:image" content="https://rushillshah.com/favicon.png">
+<meta property="og:image:alt" content="Rushill Shah">
+<meta property="og:description" content="I like solving annoying problems. My work, story and interests from Mumbai.">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfilePage",
+  "url": "https://rushillshah.com/",
+  "mainEntity": {
+    "@type": "Person",
+    "@id": "https://rushillshah.com/#rushill",
+    "name": "Rushill Shah",
+    "url": "https://rushillshah.com/",
+    "image": "https://rushillshah.com/favicon.png",
+    "jobTitle": "Co-founder",
+    "worksFor": {"@type":"Organization","name":"Crucibl","url":"https://crucibl.net/"},
+    "homeLocation": {"@type":"City","name":"Mumbai"},
+    "alumniOf": [
+      {"@type":"EducationalOrganization","name":"University of Illinois Urbana-Champaign"},
+      {"@type":"EducationalOrganization","name":"Dhirubhai Ambani International School"}
+    ],
+    "sameAs": [
+      "https://www.linkedin.com/in/rushill-shah-1889a3145/",
+      "https://x.com/rushillshah",
+      "https://instagram.com/rushillshah",
+      "https://github.com/rushillshah"
+    ]
+  }
+}
+</script>
+<meta name="referrer" content="no-referrer">
+<title>Rushill Shah · Mumbai · Co-founder, Crucibl</title>
+<meta name="description" content="I like solving annoying problems. Meet Rushill Shah, a Mumbai-based founder working on business operations, product strategy and voice automation.">
+<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<link rel="preload" href="/dm.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/waterfront/effects.css">
+<link rel="stylesheet" href="/waterfront/style.css">
+</head>
+<body id="rs-waterfront">
+<div class="rs-sky">
+  <div class="landscape"><div class="deep"></div><!--BRIDGE--></div>
+  <div class="rs-drizzle" hidden></div>
+</div>
+<div id="scene-tip" role="tooltip" hidden><b></b><span></span></div>
+<header class="top">
+ <div class="wrap bar">
+    <a class="portrait" aria-label="Rushill Shah on LinkedIn" href="https://www.linkedin.com/in/rushill-shah-1889a3145/" target="_blank" rel="noopener noreferrer"><img src="/favicon.png" alt="Rushill Shah" width="46" height="46"><span>{{FaLinkedin}}</span></a>
+    <div class="timebox"><b>Mumbai, India</b><time></time></div>
+    <div class="actions">
+      <button id="air" popovertarget="details" aria-label="Mumbai air quality and sky settings">{{Wind}}<span>AQI …</span></button>
+      <button id="rs-sound" aria-pressed="true"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="rs-wave" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg><span>Sound on</span></button>
+      <button id="config" popovertarget="details" aria-label="Scene settings">{{Settings2}}</button>
+    </div>
+ </div>
+ <div id="rs-alert" role="status"></div>
+</header>
+<aside id="details" popover aria-label="Scene settings">
+  <div class="split"><h2>Scene settings</h2><button aria-label="Close settings" popovertarget="details" popovertargetaction="hide">{{X}}</button></div>
+  <div class="split">
+    <div class="phase">{{Sunset}}<span class="rs-scene-label"></span><span class="at-time"></span></div>
+    <button class="rs-now" aria-pressed="true" aria-label="Live Mumbai time"><i></i>Live</button>
+  </div>
+  <div class="slider"><input type="range" min="0" max="1439" step="1" aria-label="Preview Mumbai time"></div>
+  <button id="rs-rain" aria-pressed="false" aria-label="Rain">{{CloudRain}}<span>Rain</span><i></i></button>
+  <div class="moon">{{Moon}}<span id="lunar"></span></div>
+  <div class="aq-title"><b>{{Wind}}Mumbai AQI</b><button id="refresh" aria-label="Refresh Mumbai air quality">{{RotateCw}}</button></div>
+  <p id="air-reading" aria-live="polite">Checking Mumbai stations…</p>
+  <small>Indian AQI · Median of reporting stations in Mumbai. The haze reflects this reading even when you preview a different time.</small>
+  <small>Air quality from CPCB’s monitoring stations via <a href="https://www.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69" target="_blank" rel="noopener">data.gov.in</a> and <a href="https://api.dharun.dev/docs/air-quality" target="_blank" rel="noopener">India API</a> under the Government Open Data License – India. Moon phase by SunCalc.</small>
+</aside>
+<main id="views">
+  <section data-pane="home" aria-label="Introduction">
+  <div class="bio">
+    <h1>Rushill Shah</h1>
+    <p>I like solving annoying problems.</p>
+    <p class="cityline">In Mumbai, I sit down with manufacturers and distributors to see where work gets stuck. That’s how I decide what to build.</p>
+    <div class="social">
+      <a class="contact" href="#contact"><svg class="letter" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M5 17 22 5.5Q24 4 26 5.5L43 17V40H5Z" fill="currentColor" fill-opacity=".13"/>
+          <g class="note">
+            <rect x="10" y="10" width="28" height="24" rx="2.4" fill="#fff6de" stroke="#172737" stroke-opacity=".55"/>
+            <path d="M16 16H32M16 20H27" stroke="#27384b" stroke-width="1.5"/>
+          </g>
+          <path d="M5 17 24 30 43 17V38Q43 41 40 41H8Q5 41 5 38Z" fill="var(--sky)"/>
+          <path d="m6 40 14-12m8 0 14 12"/>
+          <path d="M5 17 24 30 43 17V38Q43 41 40 41H8Q5 41 5 38Z" fill="currentColor" fill-opacity=".09"/>
+        </svg>
+        <span>Get in touch<svg class="wake" aria-hidden="true" viewBox="0 0 120 6" preserveAspectRatio="none" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M0 3 Q6 -1 12 3 T24 3 T36 3 T48 3 T60 3 T72 3 T84 3 T96 3 T108 3 T120 3"/>
+        </svg></span></a>
+    </div>
+  </div>
+  </section>
+  <section data-pane="work" class="sheet" aria-label="Selected work" hidden>
+    <div class="section-top"><span id="work-label">Selected work</span><a href="#home" class="close" aria-label="Return home">{{X}}</a></div>
+    <div class="project-switch" role="group" aria-label="Choose a project">
+      <a href="#work/crucibl" aria-label="Crucibl"><span class="brand crucibl"><img src="/crucibl.png" alt=""></span></a>
+      <a href="#work/candidately" aria-label="Candidately"><span class="brand candidately"><img src="/candidately.svg" alt=""></span></a>
+      <a href="#work/digital-brain" aria-label="Digital Brain"><span class="brand digital-brain">{{FaNpm}}</span></a>
+      <a href="#work/codewiser" aria-label="CodeWiser"><span class="brand codewiser">{{BookOpenText}}</span></a>
+      <a href="#work/probeqa" aria-label="ProbeQA"><span class="brand probeqa">{{MonitorCheck}}</span></a>
+    </div>
+    <div class="articles" aria-live="polite">
+      <article data-project="crucibl" hidden>
+        <div class="headline"><h2>Crucibl</h2><span>Co-founder · Headless automation</span></div>
+        <p>Crucibl is the context layer for businesses. Automate work by voice. Say “Create a quote for Patel Auto’s latest enquiry” and Crucibl fills in the details.</p>
+        <div class="metric"><strong>$30k</strong><span>in credits · Y Combinator Startup School, Bangalore</span></div>
+        <a class="visit" href="https://crucibl.net/" target="_blank" rel="noopener noreferrer">{{Link2}}Visit Crucibl</a>
+      </article>
+      <article data-project="candidately" hidden>
+        <div class="headline"><h2>Candidately</h2><span>Recruiting software</span></div>
+        <p>Recruiters used to reformat résumés by hand. I built a tool to preview a profile in the agency’s template and export a branded PDF or Word file.</p>
+        <div class="metric"><strong>300k+</strong><span>résumés exported</span></div>
+        <a class="visit" href="https://www.candidately.com/ai-resume-builder" target="_blank" rel="noopener noreferrer">{{Link2}}See the résumé builder</a>
+      </article>
+      <article data-project="digital-brain" hidden>
+        <div class="headline"><h2>Digital Brain</h2><span>Open source</span></div>
+        <p>I wanted my AI assistant to remember decisions buried in messages. Digital Brain brings WhatsApp, iMessage and Obsidian notes into a vault that stays on your computer.</p>
+        <div class="metric"><strong>5,000+</strong><span>downloads across Digital Brain and ProbeQA</span></div>
+        <a class="visit" href="https://www.npmjs.com/package/digital-brain" target="_blank" rel="noopener noreferrer">{{Link2}}View on npm</a>
+      </article>
+      <article data-project="codewiser" hidden>
+        <div class="headline"><h2>CodeWiser</h2><span>Education</span></div>
+        <p>We turned chapters from textbooks and technical manuals into coding exercises. We also took CodeWiser to campus, where we ran seminars and hackathons including AI Without API.</p>
+        <div class="metric"><strong>300+</strong><span>users and two campus hackathons</span></div>
+        <a class="visit" href="#about/highlights">{{ChartNoAxesCombined}}More milestones</a>
+      </article>
+      <article data-project="probeqa" hidden>
+        <div class="headline"><h2>ProbeQA</h2><span>Open source</span></div>
+        <p>What happens if someone goes back halfway through a form? ProbeQA generates tests for cases like that and runs them in a browser before a release.</p>
+        <div class="metric"><strong>Puppeteer</strong><span>Browser tests with Node.js</span></div>
+        <a class="visit" href="https://www.npmjs.com/package/probeqa" target="_blank" rel="noopener noreferrer">{{Link2}}View on npm</a>
+      </article>
+    </div>
+    <div class="stepper">
+      <button aria-label="Previous project">{{ChevronLeft}}</button>
+      <span id="count"></span>
+      <button aria-label="Next project">{{ChevronRight}}</button>
+    </div>
+  </section>
+  <section data-pane="about" class="sheet" aria-label="About Rushill" hidden>
+    <div class="section-top"><span>About me</span><a href="#home" class="close" aria-label="Return home">{{X}}</a></div>
+    <div class="subnav" role="group" aria-label="About sections"><a href="#about" aria-controls="story">My story</a><a href="#about/passions" aria-controls="passions">Passions</a><a href="#about/highlights" aria-controls="highlights">Highlights</a></div>
+    <article id="story">
+      <h2>How I got here</h2>
+      <div class="entry">{{BookOpen}}<div><h3>Dhirubhai Ambani International School</h3><p>Mumbai, India</p></div></div>
+      <div class="entry">{{GraduationCap}}<div><h3>University of Illinois Urbana-Champaign</h3><p>ECE ’22 · Dean’s List. I built a 16-bit computer on a single chip and got hooked on writing software for it.</p></div></div>
+      <div class="entry">{{FileText}}<div><h3><a href="#work/candidately">Candidately</a></h3><p>I built a résumé tool that recruiters have used for over 300,000 exports.</p></div></div>
+      <div class="entry">{{MapPin}}<div><h3>Mumbai · Today</h3><p>I co-founded <a href="#work/crucibl">Crucibl</a> so teams can run day-to-day operations by voice.</p></div></div>
+    </article>
+    <article id="highlights" aria-label="Highlights" hidden>
+      <h2>Highlights</h2>
+      <div class="milestones">
+        <a href="#work/crucibl"><strong>$30k</strong><span><b>Crucibl</b>Credit grant · Y Combinator Startup School, Bangalore</span></a>
+        <a href="#work/candidately"><strong>300k+</strong><span><b>Candidately</b>Branded résumé exports for recruiters</span></a>
+        <a href="#work/codewiser"><strong>300+</strong><span><b>CodeWiser</b>Users and two campus hackathons</span></a>
+        <a href="#work/digital-brain"><strong>5,000+</strong><span><b>Open source</b>Combined npm downloads for Digital Brain and ProbeQA</span></a>
+      </div>
+    </article>
+    <article id="passions" aria-label="Passions" hidden>
+      <div class="entry">{{MapPin}}<div><h3>Urban planning</h3><p>In Mumbai, I care about the walk from the station. Is there shade and a safe place to cross?</p></div></div>
+      <div class="entry">{{Wind}}<div><h3>Air quality <button id="city-air" popovertarget="details" aria-label="See Mumbai air quality readings">AQI …</button></h3><p>I use Mumbai’s air quality readings to set the haze over the Sea Link here.</p></div></div>
+      <div class="entry">{{Guitar}}<div><h3>Music</h3><p>I play guitar and love picking out the quieter parts of a song.</p></div></div>
+      <div class="entry">{{Waves}}<div><h3>Brazilian jiu-jitsu &amp; scuba diving</h3><p>I love how much both reward patience and a steady breath.</p></div></div>
+      <p class="more-interests">I’m also into tennis, Manchester United, hiking, skiing, photography, cooking, philosophy, history and hardware.</p>
+    </article>
+  </section>
+  <section data-pane="skills" class="sheet" aria-label="Skills" hidden>
+    <div class="section-top"><span>Skills</span><a href="#home" class="close" aria-label="Return home">{{X}}</a></div>
+    <div class="subnav" role="group" aria-label="Skill areas"><a href="#skills" aria-controls="product">Business &amp; product</a><a href="#skills/engineering" aria-controls="engineering">Engineering</a></div>
+    <article id="product">
+      <h2>How I build products</h2>
+      <div class="entry">{{UserRound}}<div><h3>Customer discovery</h3><p>I follow an order from enquiry to delivery to see where the team gets stuck.</p></div></div>
+      <div class="entry">{{Compass}}<div><h3>Product strategy</h3><p>I prioritise problems by frequency, cost and how quickly we can test a fix.</p></div></div>
+      <div class="entry">{{BriefcaseBusiness}}<div><h3>Sales &amp; onboarding</h3><p>I demo the customer’s own workflow and walk the team through its first order.</p></div></div>
+      <div class="entry">{{ChartNoAxesCombined}}<div><h3>Measuring impact</h3><p>I look at time to quote and how many orders still need a follow-up.</p></div></div>
+    </article>
+    <article id="engineering" hidden>
+      <h2>Technical background</h2>
+      <div class="entry">{{Blocks}}<div><h3>Interfaces</h3><p>React, Next.js, TypeScript, JavaScript, styled-components and WebRTC.</p></div></div>
+      <div class="entry">{{Database}}<div><h3>Data &amp; services</h3><p>PostgreSQL, MySQL, Node.js, Python, Flask, Django, Elixir, Erlang, Phoenix and API design.</p></div></div>
+      <div class="entry">{{BrainCircuit}}<div><h3>AI &amp; search</h3><p>Retrieval, embeddings, pgvector, Weaviate, Cohere, model evaluation and QLoRA.</p></div></div>
+      <div class="entry">{{Terminal}}<div><h3>Infrastructure &amp; tools</h3><p>AWS, Docker, Kubernetes, Linux, Git, CI/CD, browser testing, C++ and Java.</p></div></div>
+    </article>
+  </section>
+  <section data-pane="contact" class="sheet" aria-label="Contact" hidden>
+    <div class="section-top"><span>Contact</span><a href="#home" class="close" aria-label="Return home">{{X}}</a></div>
+    <h2>Let’s talk.</h2>
+    <p>Building something, or know a good spot for coffee in Mumbai? Drop me a line.</p>
+    <div class="email-row"><a href="mailto:rushillshah2000@gmail.com">{{Mail}}rushillshah2000@gmail.com</a><button id="copy" aria-label="Copy email address">{{Copy}}</button></div>
+    <span id="copy-status" role="status"></span>
+    <div class="networks">
+      <a href="https://www.linkedin.com/in/rushill-shah-1889a3145/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">{{FaLinkedin}}LinkedIn</a>
+      <a href="https://x.com/rushillshah" aria-label="X (Twitter)" target="_blank" rel="noopener noreferrer">{{NetworkX}}X (Twitter)</a>
+      <a href="https://instagram.com/rushillshah" aria-label="Instagram" target="_blank" rel="noopener noreferrer">{{Instagram}}Instagram</a>
+      <a href="https://github.com/rushillshah" aria-label="GitHub" target="_blank" rel="noopener noreferrer">{{FaGithub}}GitHub</a>
+    </div>
+  </section>
+</main>
+<div class="markers" role="group" aria-label="Featured projects">
+  <a class="pin" href="#work/candidately" aria-label="Explore Candidately"><span class="brand candidately"><img src="/candidately.svg" alt=""></span><span>Candidately</span><i class="preview" aria-hidden="true">300k+ résumé exports</i></a>
+  <a class="pin" href="#work/digital-brain" aria-label="Explore Digital Brain"><span class="brand digital-brain">{{FaNpm}}</span><span>Digital Brain</span><i class="preview" aria-hidden="true">Private AI memory</i></a>
+</div>
+<footer class="wrap">
+  <nav aria-label="Portfolio">
+    <a href="#home" aria-current="page"><svg class="sketch" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M30 15V8h6v12M9 22v19h29V22" fill="currentColor" fill-opacity=".12"/>
+<path class="paper" d="M3 23 23 6 44 23l-4 4L23 13 7 27Z"/>
+<path d="M19 41V28h9v13M5 41h38"/></svg><span>Home</span></a>
+    <a href="#work"><svg class="sketch" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="M17 16v-5q0-3 3-3h8q3 0 3 3v5"/>
+<rect x="5" y="15" width="38" height="25" rx="4" fill="currentColor" fill-opacity=".14"/>
+<path class="paper" d="M5 24v-6q0-3 4-3h30q4 0 4 3v6q-19 9-38 0Z"/>
+<rect x="21" y="25" width="6" height="7" rx="1" fill="#fff1d5" stroke="#213142"/></svg><span>Work</span></a>
+    <a href="#about"><svg class="sketch" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="10" width="33" height="32" rx="4" fill="currentColor" fill-opacity=".12"/>
+<path d="M18 10V7q0-2 2-2h7q2 0 2 2v3Z"/>
+<circle class="paper" cx="23.5" cy="22" r="5"/>
+<path d="M14 36q1-6 9.5-6t9.5 6"/></svg><span>About</span></a>
+    <a href="#skills"><svg class="sketch" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"><path d="m4 31 20 11 20-11M4 24l20 11 20-11"/>
+<path class="paper" d="M4 17 24 6l20 11-20 11Z"/></svg><span>Skills</span></a>
+    <a href="#contact"><svg class="letter sketch" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M5 17 22 5.5Q24 4 26 5.5L43 17V40H5Z" fill="currentColor" fill-opacity=".13"/>
+          <g class="note">
+            <rect x="10" y="10" width="28" height="24" rx="2.4" fill="#fff6de" stroke="#172737" stroke-opacity=".55"/>
+            <path d="M16 16H32M16 20H27" stroke="#27384b" stroke-width="1.5"/>
+          </g>
+          <path d="M5 17 24 30 43 17V38Q43 41 40 41H8Q5 41 5 38Z" fill="#192d43"/>
+          <path d="m6 40 14-12m8 0 14 12"/>
+          <path d="M5 17 24 30 43 17V38Q43 41 40 41H8Q5 41 5 38Z" fill="currentColor" fill-opacity=".09"/>
+        </svg><span>Contact</span></a>
+    <i></i>
+  </nav>
+  <div class="dock" aria-label="Contact links" role="group">
+    <a href="https://www.linkedin.com/in/rushill-shah-1889a3145/" aria-label="LinkedIn" target="_blank" rel="noopener noreferrer">{{FaLinkedin}}</a>
+    <a href="mailto:rushillshah2000@gmail.com" aria-label="Email">{{Mail}}</a>
+    <a href="https://x.com/rushillshah" aria-label="X (Twitter)" target="_blank" rel="noopener noreferrer">{{NetworkX}}</a>
+    <a href="https://instagram.com/rushillshah" aria-label="Instagram" target="_blank" rel="noopener noreferrer">{{Instagram}}</a>
+    <a href="https://github.com/rushillshah" aria-label="GitHub" target="_blank" rel="noopener noreferrer">{{FaGithub}}</a>
+  </div>
+</footer>
+<script type="module" src="/waterfront/main.js"></script>
+</body></html>

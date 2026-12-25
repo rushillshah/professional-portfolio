@@ -1,0 +1,40 @@
+<svg class="rs-art" viewBox="0 0 1000 350" aria-label="Mumbai’s Bandra–Worli Sea Link" role="group">
+      <defs>
+        <linearGradient id="rsm-ocean" x2="0" y2="1"><stop stop-color="var(--haze)"/><stop offset="1" stop-color="var(--sea)"/></linearGradient>
+        <g id="rsm-tower">
+          <path d="M-109 0L-2 -124L105 0M-96 0L-2 -118L92 0M-83 0L-2 -112L79 0M-70 0L-2 -106L66 0M-57 0L-2 -100L53 0M-44 0L-2 -94L40 0M-31 0L-2 -88L27 0M-18 0L-2 -82L14 0" stroke="var(--pier)" opacity=".84" stroke-width=".95" fill="none"/>
+          <path d="M-16 30L-6 -117L-5 -130H-1L-5 30ZM13 30L0 -119V-130H3L21 30Z" fill="var(--pier)"/>
+          <path d="M-11 -20H11M-7 -74H6" stroke="var(--pier)" stroke-width="4"/>
+        </g>
+        <pattern id="rsm-piers" width="42" height="40" patternUnits="userSpaceOnUse"><path d="M0 0H12L8 6V40H4V6Z" fill="var(--pier)"/></pattern>
+        <radialGradient id="rsm-glow"><stop stop-color="var(--sun)" stop-opacity=".5"/><stop offset="1" stop-color="var(--sun)" stop-opacity="0"/></radialGradient>
+        <linearGradient id="mist-color" x2="0" y2="1"><stop stop-color="var(--dust)" stop-opacity="0"/><stop offset="1" stop-color="var(--dust)"/></linearGradient>
+      </defs>
+      <g id="rsm-stars" fill="#fffbdf"></g>
+      <path id="span-hit" role="button" tabindex="0" aria-label="Bandra–Worli Sea Link" class="hotspot" d="M0 252L473 241L579 143L676 219L772 111L889 232L1000 229V292H0Z" fill="transparent"/>
+      <g id="rsm-day" class="hotspot" role="button" aria-label="Sunrise and sunset"><circle r="152" fill="url(#rsm-glow)" pointer-events="none"/><circle r="66" fill="var(--sun)"/></g>
+      <g id="rsm-night" class="hotspot" role="button" aria-label="Moon phase"><circle r="45" fill="transparent"/><circle pointer-events="none" id="moon-glow" r="100" fill="url(#rsm-glow)" opacity=".27"/><path id="moonLight" fill="#fff0cc"/></g>
+      <g class="rs-flock" fill="var(--pier)"></g>
+      <path d="M0 285L235 267L318 273L414 257L536 269L779 244L869 252L1000 216V300H0Z" fill="var(--shore)" opacity=".16"/>
+      <path id="rsm-city" fill="var(--shore)" opacity=".44"/>
+      <path id="rsm-windows" fill="#ffda96"/>
+      <path id="mist" opacity="0" d="M0 111H1000V286H0Z" fill="url(#mist-color)"/><path d="M0 286H1000V350H0Z" fill="url(#rsm-ocean)"/>
+      <g id="ripples" aria-hidden="true"></g>
+      <g id="rsm-glint" fill="var(--sun)" opacity=".6"></g>
+      <g transform="matrix(1,-.024,0,1,0,276)">
+        <path d="M0 0H1000V40H0Z" fill="url(#rsm-piers)"/>
+        <g id="cars"></g>
+        <use href="#rsm-tower" transform="translate(579 0) scale(.84)"/>
+        <use href="#rsm-tower" transform="translate(772 0) scale(1.07)"/>
+        <path d="M0 -3H1000V3H0Z" fill="var(--pier)"/>
+        <path d="M0 -5H1000" stroke="var(--pier)" stroke-width="1.2"/>
+        <g id="rsm-lamps">
+          <path d="M0 -6H1000" stroke="#ffe6bd" stroke-width="2" stroke-dasharray="2 13"/>
+
+
+          <circle cx="578" cy="-109" r="2" fill="#ff7d59"/><circle cx="771" cy="-139" r="2" fill="#ff7d59"/>
+        </g>
+      </g>
+      <path d="M0 291L155 292L274 297L398 302L455 306L320 313L363 322L224 325L0 344Z" fill="var(--shore)" opacity=".85"/>
+      <path d="M0 298L154 303L235 315L130 319L269 335L160 342L206 350L98 354L0 361Z" fill="var(--pier)"/>
+    </svg>
