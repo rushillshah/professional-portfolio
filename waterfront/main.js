@@ -1,12 +1,14 @@
+import { createMonsoon, conditions } from './monsoon.js'
+import { shoreline } from './shoreline.js'
 import SunCalc from 'suncalc'
 import { litDisc, moonAt } from './astronomy.js'
 import { starField } from './starlight.js'
 
 function waterfront(){
   const root=document.getElementById('rs-waterfront')
-  const get=s=>root.querySelector(s), slider=get('input'), sound=get('#rs-sound'), now=get('.rs-now'), rain=get('#rs-rain')
-  let rainAmount=0,rainFrame
-  const prefs={time:null,rain:false,section:'home'}
+  const get=s=>root.querySelector(s), slider=get('input'), sound=get('#rs-sound'), now=get('.rs-now')
+  let rainAmount=0,cloudAmount=0,rainFrame,localWeather=null
+  const prefs={time:null,forecast:null,section:'home'}
   const clamp=t=>Math.min(1,Math.max(0,t))
   const mix=(a,b,t)=>a.map((v,i)=>Math.round(v*(1-t)+b[i]*t))
   const rgb=s=>s.match(/../g).map(v=>parseInt(v,16))
@@ -22,23 +24,13 @@ function waterfront(){
   }
   for(const key of Object.keys(theme))theme[key]=theme[key].split(' ').map(rgb)
   const blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],clamp(t)))
-  let x=0,path='M0 286',windows=''
-  for(let i=0;x<1000;i++){
-    const w=6+((i*17)%12), h=7+((i*43)%31)+(x>861?((i*37)%82):0)
-    path+='V'+(286-h)+'h'+w+'v'+h+'h2'
-    for(let j=0;j<h-6;j+=6)for(let k=2;k<w-2;k+=4){
-      if(Math.sin(i*13+j*8+k)>0.25) windows+='M'+(x+k)+' '+(290-h+j)+'h1.8v2.2h-1.8Z'
-    }
-    x+=w+2
-  }
-  get('#rsm-city').setAttribute('d',path+'Z')
-  get('#rsm-windows').setAttribute('d',windows)
   const make=(tag,obj)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in obj)el.setAttribute(k,obj[k]);return el}
+  shoreline(get,make)
   const drawStars=starField(get('#rsm-stars'))
-  const drops=get('.rs-drizzle')
-  const sheet=make('svg',{width:130,height:120,xmlns:'http://www.w3.org/2000/svg'})
-  for(let i=0;i<15;i++) sheet.append(make('path',{d:'M'+(6+i*53%124)+' '+(i*89%101)+'l-3 14',stroke:'#fff','stroke-width':1,opacity:.75}))
-  drops.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(new XMLSerializer().serializeToString(sheet))+'")'
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  const monsoon=createMonsoon(get('.monsoon'),reduce)
+  const weatherButtons=[...root.querySelectorAll('[data-weather]')]
+  const selectedWeather=()=>prefs.forecast??localWeather??'clear'
   const ambientLevel=.20
   let ctx,master,tracks,enabled=true,day=1,weather=0
   const samples=['/birds.mp3','/breeze.mp3','/rain.mp3']
@@ -124,7 +116,7 @@ function waterfront(){
     else if(distance < -15)colors=blend(theme.twilight,theme.afterglow,(distance+34)/19)
     else if(distance < 0)colors=blend(theme.afterglow,warmth,(distance+15)/15)
     else colors=blend(warmth,theme.noon,(distance-12)/129)
-    if(weather)colors=blend(colors,blend(theme.storm,theme.clouds,day),.88*weather)
+    if(cloudAmount)colors=blend(colors,blend(theme.storm,theme.clouds,day),.29*cloudAmount+.59*weather)
     ;['sky','haze','sea','shore','pier','sun'].forEach((s,i)=>root.style.setProperty('--'+s,'rgb('+colors[i].join(',')+')'))
     const [r,g,bl]=colors[0]
     root.style.setProperty('--ink',r*.26+g*.64+bl*.1>126?'#112031':'#fff9f0')
@@ -135,25 +127,28 @@ function waterfront(){
     const x=635+222*clamp(f),y=203-117*Math.sin(Math.PI*clamp(f))+Math.max(0,-distance)*3
     const nx=690+160*clamp((t-b+(t<b?1440:0))/(1440-b+a))
     function move(s,x,y,opacity){const item=get(s);item.setAttribute('transform','translate('+x+' '+y+')');item.style.opacity=clamp(opacity)}
-    move('#rsm-day',x,y,(distance+28)/28*(prefs.rain?0:1))
-    move('#rsm-night',nx,215-206*clamp(Math.sin(lunar.altitude)),clamp((6-distance)/32)*clamp(lunar.altitude*16)*(prefs.rain?0:1))
+    const visibility=(1-weather)*(1-.24*cloudAmount)
+    move('#rsm-day',x,y,clamp((distance+28)/28)*visibility)
+    move('#rsm-night',nx,215-206*clamp(Math.sin(lunar.altitude)),clamp((6-distance)/32)*clamp(lunar.altitude*16)*visibility)
     const sunlight=clamp((distance+24)/25)
     const reflected=sunlight>.03?sunlight*.76:clamp(lunar.altitude*16)*lunar.fraction*.85
-    move('#rsm-glint',sunlight>.03?x:nx,0,prefs.rain?0:reflected)
-    drawStars(instant,clamp((-distance-10)/56),hazeLevel,lunar.fraction*clamp(Math.sin(lunar.altitude)*1.6),weather)
-    get('.rs-flock').style.opacity=prefs.rain?0:day
+    move('#rsm-glint',sunlight>.03?x:nx,0,visibility*reflected)
+    drawStars(instant,clamp((-distance-10)/56),hazeLevel,lunar.fraction*clamp(Math.sin(lunar.altitude)*1.6),.35*cloudAmount+.65*weather)
+    get('.rs-flock').style.opacity=(1-weather)*day
     get('#rsm-lamps').style.opacity=1-day
     get('#cars').style.setProperty('--lamps',1-day)
     get('#cars').style.setProperty('--body',.45+day*.55)
     get('#rsm-windows').style.opacity=Math.max(1-day,weather*.3)*.82
-    drops.hidden=!weather;drops.style.opacity=weather*.42
+    monsoon(cloudAmount,weather,day)
     const clock=(Math.floor(t/60)%12||12)+':'+String(t%60).padStart(2,'0')+(t>=720?' PM':' AM')+' IST'
     const phase=distance<-48?'Night':distance<0?(morning?'Dawn':'Dusk'):distance<45?(morning?'Sunrise':'Sunset'):t<720?'Morning':'Afternoon'
     get('time').textContent=clock;get('.at-time').textContent=clock;slider.value=t;slider.setAttribute('aria-valuetext',clock)
     get('.rs-scene-label').textContent=phase
-    rain.setAttribute('aria-pressed',prefs.rain);rain.querySelector('span').textContent=prefs.rain?'Rain on':'Rain'
-    now.setAttribute('aria-pressed',live)
-    get('.rs-art').setAttribute('aria-label','Bandra–Worli Sea Link, '+phase.toLowerCase()+(prefs.rain?', raining':''))
+    const mode=selectedWeather()
+    for(const button of weatherButtons)button.setAttribute('aria-pressed',String(button.dataset.weather===mode))
+    now.setAttribute('aria-pressed',String(live && prefs.forecast===null))
+    now.title=localWeather?'Live Mumbai time and weather':'Live Mumbai time · weather unavailable'
+    get('.rs-art').setAttribute('aria-label','Bandra–Worli Sea Link, '+phase.toLowerCase()+', '+mode)
     updateDetails()
     mixAudio()
   }
@@ -187,7 +182,7 @@ function waterfront(){
   function haze(value) {
     hazeLevel=value===null?0:clamp((value-25)/260)
     root.style.setProperty('--smog',hazeLevel*.4)
-    get('#rsm-city').style.opacity=.5-hazeLevel*.35
+    get('#rsm-city').style.opacity=.82-hazeLevel*.35
     get('#mist').style.opacity=.62*hazeLevel
   }
   const airButton=get('#air span'),cityAir=get('#city-air'), status=get('#air-reading'),refresh=get('#refresh')
@@ -220,7 +215,6 @@ function waterfront(){
     }finally{refresh.disabled=false;paint()}
   }
   refresh.onclick=air
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   let anim
   function smoothReturn(){
     const from=prefs.time,to=min(new Date())
@@ -236,18 +230,39 @@ function waterfront(){
     anim=requestAnimationFrame(step)
   }
   slider.oninput=()=>{cancelAnimationFrame(anim);prefs.time=slider.valueAsNumber;paint()}
-  now.onclick=smoothReturn
-  rain.onclick=()=>{
-    prefs.rain=!prefs.rain
+  function transitionWeather(){
     cancelAnimationFrame(rainFrame)
-    const start=performance.now(),from=rainAmount,to=prefs.rain?1:0
+    const mode=selectedWeather()
+    const start=performance.now(),wasRain=rainAmount,wasCloud=cloudAmount
+    const wet=mode==='rain'?1:0,overcast=mode==='clear'?0:1
     function change(now){
-      const progress=reduce.matches?1:clamp((now-start)/650)
-      rainAmount=from+(to-from)*progress
+      const p=reduce.matches?1:clamp((now-start)/1050)
+      const ease=x=>x*x*(3-2*x)
+      cloudAmount=wasCloud+(overcast-wasCloud)*ease(clamp((p-(overcast?0:.29))/.71))
+      rainAmount=wasRain+(wet-wasRain)*ease(clamp((p-(wet ? .29 : 0))/.71))
       paint()
-      if(progress<1)rainFrame=requestAnimationFrame(change)
+      if(p<1)rainFrame=requestAnimationFrame(change)
     }
     change(start)
+  }
+  now.onclick=()=>{
+    prefs.forecast=null
+    transitionWeather()
+    smoothReturn()
+  }
+  for(const button of weatherButtons)button.onclick=()=>{
+    const target=button.dataset.weather
+    prefs.forecast=target
+    transitionWeather()
+  }
+  async function refreshWeather(){
+    try{
+      const response=await fetch('https://api.open-meteo.com/v1/forecast?latitude=19.04&longitude=72.82&current=cloud_cover,precipitation,weather_code&timeformat=unixtime',
+        {signal:AbortSignal.timeout(8500),credentials:'omit',referrerPolicy:'no-referrer'})
+      localWeather=response.ok?conditions((await response.json()).current):null
+    }catch{localWeather=null}
+    if(prefs.forecast===null)transitionWeather()
+    else paint()
   }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){paint();resumeAudio()}else mixAudio()})
 
@@ -514,8 +529,9 @@ function waterfront(){
     document.fonts.ready.then(moveIndicator)
   }
 
-  startMotion();startNavigation();paint();startAudio();air()
+  startMotion();startNavigation();paint();startAudio();air();refreshWeather()
   setInterval(()=>{if(prefs.time===null)paint()},15000)
   setInterval(air,1800000)
+  setInterval(refreshWeather,900000)
 }
 waterfront()

@@ -1,9 +1,5 @@
-.rs-drizzle{position:absolute;inset:0;pointer-events:none;background-size:130px 120px;opacity:.4;animation:down .52s infinite linear;z-index:-1}
-
-
-
+.monsoon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #rsm-stars,#rsm-night,#rsm-day,#rsm-glint,#rsm-lamps,#rsm-windows,#rsm-city,.rs-flock{transition:opacity .45s}
-@keyframes down{to{background-position:-26px 120px}}
 @keyframes land{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 .slider{position:relative;display:flex;align-items:center;min-width:54px;flex:1;height:44px;isolation:isolate}
 .slider:before{content:"";position:absolute;width:100%;height:7px;border-radius:10px;background:linear-gradient(90deg,#25345e,#61587c 19%,#e79581 28%,#ffce91 34%,#91c7e6 48%,#9bc6e5 62%,#ffb96e 73%,#e8907b 77%,#574f79 84%,#243351);z-index:-1}
@@ -12,7 +8,6 @@ input::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius
 input::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--fg);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--fg)}
 #cars .beam{opacity:var(--lamps,0);transition:opacity .5s}
 #cars .body{opacity:var(--body,1)}
-.rs-drizzle{z-index:1}
 .rs-sky:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent,#0b1e38b8);z-index:2;opacity:var(--veil,0)}
 
 #rsm-stars{position:absolute;inset:0 0 auto;width:100%;height:81%;opacity:0;mask-image:linear-gradient(90deg,#0001 0%,#0002 30%,#000 58%)}

@@ -52,7 +52,7 @@
 <div class="rs-sky">
   <svg id="rsm-stars" aria-hidden="true"></svg>
   <div class="landscape"><div class="deep"></div><!--BRIDGE--></div>
-  <div class="rs-drizzle" hidden></div>
+  <canvas class="monsoon" aria-hidden="true" hidden></canvas>
 </div>
 <div id="scene-tip" role="tooltip" hidden><b></b><span></span></div>
 <header class="top">
@@ -71,15 +71,19 @@
   <div class="split"><h2>Scene settings</h2><button aria-label="Close settings" popovertarget="details" popovertargetaction="hide">{{X}}</button></div>
   <div class="split">
     <div class="phase">{{Sunset}}<span class="rs-scene-label"></span><span class="at-time"></span></div>
-    <button class="rs-now" aria-pressed="true" aria-label="Live Mumbai time"><i></i>Live</button>
+    <button class="rs-now" aria-pressed="true" aria-label="Live Mumbai time and weather"><i></i>Live</button>
   </div>
   <div class="slider"><input type="range" min="0" max="1439" step="1" aria-label="Preview Mumbai time"></div>
-  <button id="rs-rain" aria-pressed="false" aria-label="Rain">{{CloudRain}}<span>Rain</span><i></i></button>
+  <div class="weather" role="group" aria-label="Preview Mumbai weather">
+    <button data-weather="clear" aria-pressed="true">Clear</button>
+    <button data-weather="cloudy" aria-pressed="false">Cloudy</button>
+    <button data-weather="rain" id="rs-rain" aria-pressed="false">Rain</button>
+  </div>
   <div class="moon"><svg width="28" height="28" viewBox="-43 -43 86 86" aria-hidden="true"><circle r="40" fill="#13213a" stroke="#ffffff59" stroke-width="2"/><use href="#moonLight"/></svg><span id="lunar"></span></div>
   <div class="aq-title"><b>{{Wind}}Mumbai AQI</b><button id="refresh" aria-label="Refresh Mumbai air quality">{{RotateCw}}</button></div>
   <p id="air-reading" aria-live="polite">Checking Mumbai stations…</p>
   <small>Indian AQI · Median of reporting stations in Mumbai. The haze reflects this reading even when you preview a different time.</small>
-  <small>Air quality from CPCB’s monitoring stations via <a href="https://www.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69" target="_blank" rel="noopener">data.gov.in</a> and <a href="https://api.dharun.dev/docs/air-quality" target="_blank" rel="noopener">India API</a> under the Government Open Data License – India. Moon by <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener noreferrer">Astronomy Engine</a>. Western sky from the <a href="https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html" target="_blank" rel="noopener noreferrer">Yale Bright Star Catalog</a>.</small>
+  <small>Air quality from CPCB’s monitoring stations via <a href="https://www.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69" target="_blank" rel="noopener">data.gov.in</a> and <a href="https://api.dharun.dev/docs/air-quality" target="_blank" rel="noopener">India API</a> under the Government Open Data License – India. Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Moon by <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener noreferrer">Astronomy Engine</a>. Western sky from the <a href="https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html" target="_blank" rel="noopener noreferrer">Yale Bright Star Catalog</a>.</small>
 </aside>
 <main id="views">
   <section data-pane="home" aria-label="Introduction">
@@ -122,7 +126,7 @@
       <article data-project="candidately" hidden>
         <div class="headline"><h2>Candidately</h2><span>Recruiting software</span></div>
         <p>Recruiters used to reformat résumés by hand. I built a tool to preview a profile in the agency’s template and export a branded PDF or Word file.</p>
-        <div class="metric"><strong>300k+</strong><span>résumés exported</span></div>
+        <div class="metric"><strong>$350k+</strong><span>estimated revenue at $1 per export</span></div>
         <a class="visit" href="https://www.candidately.com/ai-resume-builder" target="_blank" rel="noopener noreferrer">{{Link2}}See the résumé builder</a>
       </article>
       <article data-project="digital-brain" hidden>
@@ -157,14 +161,14 @@
       <h2>How I got here</h2>
       <div class="entry">{{BookOpen}}<div><h3>Dhirubhai Ambani International School</h3><p>Mumbai, India</p></div></div>
       <div class="entry">{{GraduationCap}}<div><h3>University of Illinois Urbana-Champaign</h3><p>ECE ’22 · Dean’s List. I built a 16-bit computer on a single chip and got hooked on writing software for it.</p></div></div>
-      <div class="entry">{{FileText}}<div><h3><a href="#work/candidately">Candidately</a></h3><p>I built a résumé tool that recruiters have used for over 300,000 exports.</p></div></div>
+      <div class="entry">{{FileText}}<div><h3><a href="#work/candidately">Candidately</a></h3><p>I built a résumé tool that recruiters have used for over 350,000 exports.</p></div></div>
       <div class="entry">{{MapPin}}<div><h3>Mumbai · Today</h3><p>I co-founded <a href="#work/crucibl">Crucibl</a> so teams can run day-to-day operations by voice.</p></div></div>
     </article>
     <article id="highlights" aria-label="Highlights" hidden>
       <h2>Highlights</h2>
       <div class="milestones">
         <a href="#work/crucibl"><strong>$30k</strong><span><b>Crucibl</b>Credit grant · Y Combinator Startup School, Bangalore</span></a>
-        <a href="#work/candidately"><strong>300k+</strong><span><b>Candidately</b>Branded résumé exports for recruiters</span></a>
+        <a href="#work/candidately"><strong>$350k+</strong><span><b>Candidately</b>Estimated revenue from 350,000+ résumé exports</span></a>
         <a href="#work/codewiser"><strong>300+</strong><span><b>CodeWiser</b>Users and two campus hackathons</span></a>
         <a href="#work/digital-brain"><strong>5,000+</strong><span><b>Open source</b>Combined npm downloads for Digital Brain and ProbeQA</span></a>
       </div>

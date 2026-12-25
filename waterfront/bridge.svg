@@ -18,14 +18,14 @@
       <g id="rsm-night" class="hotspot" role="button" aria-label="Moon phase"><circle r="45" fill="transparent"/><circle pointer-events="none" id="moon-glow" r="100" fill="url(#rsm-glow)" opacity=".27"/><circle r="40" fill="#18243a"/>
         <path id="moonLight" fill="url(#moon-surface)"/></g>
       <g class="rs-flock" fill="var(--pier)"></g>
-      <path d="M0 285L235 267L318 273L414 257L536 269L779 244L869 252L1000 216V300H0Z" fill="var(--shore)" opacity=".16"/>
-      <path id="rsm-city" fill="var(--shore)" opacity=".44"/>
-      <path id="rsm-windows" fill="#ffda96"/>
+      <g id="rsm-city"></g>
+      <g id="rsm-windows"></g>
       <path id="mist" opacity="0" d="M0 111H1000V286H0Z" fill="url(#mist-color)"/><path d="M0 286H1000V350H0Z" fill="url(#rsm-ocean)"/>
       <g id="ripples" aria-hidden="true"></g>
       <g id="rsm-glint" fill="var(--sun)" opacity=".6"></g>
       <g transform="matrix(1,-.024,0,1,0,276)">
-        <path d="M0 0H1000V40H0Z" fill="url(#rsm-piers)"/>
+        <path d="M0 0H1000V34H0Z" fill="url(#rsm-piers)"/>
+        <path d="M0 -16H1000V-4H0Z" fill="url(#rsm-posts)"/>
         <g id="cars"></g>
         <use href="#rsm-tower" transform="translate(579 0) scale(.84)"/>
         <use href="#rsm-tower" transform="translate(772 0) scale(1.07)"/>
@@ -38,6 +38,5 @@
           <circle cx="578" cy="-109" r="2" fill="#ff7d59"/><circle cx="771" cy="-139" r="2" fill="#ff7d59"/>
         </g>
       </g>
-      <path d="M0 291L155 292L274 297L398 302L455 306L320 313L363 322L224 325L0 344Z" fill="var(--shore)" opacity=".85"/>
-      <path d="M0 298L154 303L235 315L130 319L269 335L160 342L206 350L98 354L0 361Z" fill="var(--pier)"/>
+      <g id="shore-rocks" aria-hidden="true"></g>
     </svg>

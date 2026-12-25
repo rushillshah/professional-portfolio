@@ -16,7 +16,7 @@ h1,p,h2{margin:0}
 .deep{position:absolute;left:0;right:0;top:calc(100% - .65px);height:105lvh;background:linear-gradient(var(--sea),color-mix(in srgb,var(--sea) 22%,#122433) 60%)}
 .rs-sky:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 64% 35% at 85% 67%,var(--dust),transparent);opacity:var(--smog,0);transition:opacity 1.4s}
 .top{position:fixed;z-index:6;top:0;left:0;right:0;padding:clamp(18px,3.2vh,36px) 0;transition:background .5s,backdrop-filter .5s,padding .4s}
-.bar,.actions,.top button,.social,.social a,.phase,.rs-now,.split,nav,footer,footer a,.moon,.aq-title,.aq-title b,#rs-rain{display:flex;align-items:center}
+.bar,.actions,.top button,.social,.social a,.phase,.rs-now,.split,nav,footer,footer a,.moon,.aq-title,.aq-title b{display:flex;align-items:center}
 .bar{gap:13px}
 .portrait{width:45px;height:45px;position:relative;border-radius:50%;flex:none}
 .portrait img{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 2px #fff9;transition:transform .5s var(--ease)}
@@ -41,7 +41,7 @@ button .ico,footer .ico{transition:transform .4s var(--ease)}
 #details h2{font-size:22px;letter-spacing:-.045em}
 #details .split:first-child{margin-bottom:12px}
 #details button{min-width:36px;justify-content:center;display:flex;align-items:center}
-#details .moon,.aq-title b,#rs-rain,.phase{gap:10px}
+#details .moon,.aq-title b,.phase{gap:10px}
 #details small{display:block;margin-top:10px;line-height:1.45;color:#e1e6ef}
 #details a{text-decoration:underline;text-underline-offset:.14em}
 #details p{margin-top:5px}
@@ -50,11 +50,8 @@ button .ico,footer .ico{transition:transform .4s var(--ease)}
 .rs-now{padding:0 12px;min-height:32px;border-radius:24px;box-shadow:inset 0 0 0 1px #ffffff60;gap:7px;font-size:13px}
 .rs-now i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .rs-now[aria-pressed=true] i{background:#99eec3}
-#details #rs-rain{width:100%;justify-content:start}
-#rs-rain i{width:39px;height:22px;border-radius:100px;background:#fff4;margin-left:auto;padding:3px;transition:background .3s}
-#rs-rain i:before{content:'';display:block;width:16px;height:16px;background:white;border-radius:50%;transition:transform .28s}
-#rs-rain[aria-pressed=true] i{background:#4279d7}
-#rs-rain[aria-pressed=true] i:before{transform:translateX(17px)}
+.weather{display:flex;gap:8px;margin:4px 0 9px}
+.weather button{position:relative;flex:1;font-size:14px;font-weight:550;min-height:38px}
 .moon svg{flex:none}
 .moon{padding-block:10px 18px;border-bottom:1px solid #fff3}
 .aq-title{margin-top:12px}
@@ -104,26 +101,26 @@ nav a:is([aria-current],:focus-visible,:hover) .paper{fill-opacity:.85}
 nav a:is(:focus-visible,:hover) .sketch{transform:translateY(-3px) rotate(0deg)}
 nav a:is(:focus-visible,:hover) .note{transform:translateY(-8px)}
 /* A transient wave previews a destination. The warm light marks the current view. */
-:is(nav,.subnav) a[aria-current],:is(.dock a,.networks a,.email-row a,.visit):active{color:#ffe0a9}
-:is(nav a,.subnav a,.project-switch a,.dock a,.networks a,.email-row a,.visit):after{
+.weather button[aria-pressed=true],:is(nav,.subnav) a[aria-current],:is(.dock a,.networks a,.email-row a,.visit):active{color:#ffe0a9}
+:is(nav a,.subnav a,.weather button,.project-switch a,.dock a,.networks a,.email-row a,.visit):after{
  content:"";position:absolute;pointer-events:none;bottom:-4px;left:50%;translate:-50% 0;
  height:6px;width:min(60px,74%);
  background:center / 24px 6px repeat-x url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 6'%3E%3Cpath d='M0 3Q6 -1 12 3T24 3' stroke='%23fff2dc' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
  clip-path:inset(0 100% 0 0);transition:clip-path .25s var(--ease)
 }
-.subnav a:after{bottom:0;width:78%}
+.weather button:after,.subnav a:after{bottom:0;width:78%}
 .project-switch{--mark-bottom:-6px}
 .project-switch a:after{bottom:var(--mark-bottom)}
 @media(hover:hover){
- :is(nav a,.subnav a,.project-switch a,.dock a,.networks a,.email-row a,.visit):not([aria-current]):hover:after{clip-path:inset(0);transition-duration:.54s}
+ :is(nav a,.subnav a,.weather button,.project-switch a,.dock a,.networks a,.email-row a,.visit):not([aria-current],[aria-pressed=true]):hover:after{clip-path:inset(0);transition-duration:.54s}
 }
-:is(nav a,.subnav a,.project-switch a,.dock a,.networks a,.email-row a,.visit):not([aria-current]):focus-visible:after{clip-path:inset(0);transition-duration:.54s}
-nav i,:is(.subnav,.project-switch) a:before{position:absolute;height:6px;pointer-events:none}
+:is(nav a,.subnav a,.weather button,.project-switch a,.dock a,.networks a,.email-row a,.visit):not([aria-current],[aria-pressed=true]):focus-visible:after{clip-path:inset(0);transition-duration:.54s}
+nav i,:is(.subnav a,.project-switch a,.weather button):before{position:absolute;height:6px;pointer-events:none}
 nav i{left:0;bottom:1px;transition:width .45s var(--ease),transform .5s var(--ease)}
-nav i:before,:is(.subnav,.project-switch) a:before,:is(.dock a,.networks a,.email-row a,.visit):active:after{content:"";display:block;width:6px;border-radius:50%;background:#ffcf83;box-shadow:0 0 9px #ffc7739c}
+nav i:before,:is(.subnav a,.project-switch a,.weather button):before,:is(.dock a,.networks a,.email-row a,.visit):active:after{content:"";display:block;width:6px;border-radius:50%;background:#ffcf83;box-shadow:0 0 9px #ffc7739c}
 nav i:before{margin:auto;height:100%}
-:is(.subnav,.project-switch) a:before{bottom:var(--mark-bottom,0);left:50%;transform:translateX(-50%) scale(0);transition:transform .35s var(--ease)}
-:is(.subnav,.project-switch) a[aria-current]:before{transform:translateX(-50%) scale(1)}
+:is(.subnav a,.project-switch a,.weather button):before{bottom:var(--mark-bottom,0);left:50%;transform:translateX(-50%) scale(0);transition:transform .35s var(--ease)}
+.weather button[aria-pressed=true]:before,:is(.subnav,.project-switch) a[aria-current]:before{transform:translateX(-50%) scale(1)}
 .dock a{width:clamp(39px,3vw,52px);aspect-ratio:1;border-radius:50%;justify-content:center;transition:background .3s,transform .32s var(--ease)}
 .dock .ico{width:1.2em;height:1.2em}
 footer a .ico,.brand,.close .ico,.visit .ico{transition:transform .35s var(--ease)}
