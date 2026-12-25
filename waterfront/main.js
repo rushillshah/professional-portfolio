@@ -1,3 +1,4 @@
+import { mumbaiMedian } from './air.js'
 import { carFact, cityFacts, hazeFact } from './mumbai.js'
 import { seaBirds } from './flight.js'
 import { createMonsoon, conditions, weatherLifetime } from './monsoon.js'
@@ -192,6 +193,7 @@ function waterfront(){
   let hazeLevel=0
   function haze(reading) {
     setFact(get('#haze-hit'),hazeFact(reading))
+    showComparison(reading?.pm)
     const value=reading?.value??null
     hazeLevel=value===null?0:clamp((value-25)/260)
     root.style.setProperty('--smog',hazeLevel*.4)
@@ -200,16 +202,16 @@ function waterfront(){
   }
   const airButton=get('#air span'),cityAir=get('#city-air'), status=get('#air-reading'),refresh=get('#refresh')
   const prettyTime=t=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true}).format(t)
-  function mumbaiMedian(rows,at){
-    const valid=rows.filter(row=>row?.station&&typeof row.updated==='string'&&row.city==='Mumbai'&&row.state==='Maharashtra'&&Number.isFinite(row.aqi)&&row.aqi>=0&&row.aqi<=500)
-      .map(row=>({...row,time:Date.parse(row.updated.replace(' ','T')+'+05:30')}))
-      .filter(row=>row.time<=at+300000&&at-row.time<=4*3600000)
-    const stamp=Math.max(...valid.map(row=>row.time))
-    const values=[...new Map(valid.filter(row=>row.time===stamp).map(row=>[row.station,row.aqi])).values()].sort((a,b)=>a-b)
-    if(values.length<3)throw Error('Insufficient Mumbai stations')
-    const m=Math.floor(values.length/2)
-    const value=Math.round((values[m]+values[values.length-1-m])/2)
-    return {value,stamp,count:values.length}
+  function showComparison(pm){
+    get('#particle-scores').hidden=!pm
+    get('#particle-note').textContent=pm
+      ? 'PM₂.₅ only · Median of '+pm.count+' stations'
+      : 'A current PM₂.₅ comparison is unavailable.'
+    if(!pm)return
+    get('#pm-india').textContent=pm.indian
+    get('#pm-us').textContent='≈'+pm.american
+    get('#pm-india-label').textContent=pm.indiaLabel
+    get('#pm-us-label').textContent=pm.usLabel
   }
   async function air() {
     if(refresh.disabled)return
@@ -217,10 +219,11 @@ function waterfront(){
     try{
       const res=await fetch('https://api.dharun.dev/v1/air-quality?city=Mumbai',{signal:AbortSignal.timeout(10000),credentials:'omit',referrerPolicy:'no-referrer'})
       if(!res.ok)throw Error('AQI')
-      const {value,stamp,count}=mumbaiMedian((await res.json()).data,Date.now())
+      const reading=mumbaiMedian((await res.json()).data,Date.now())
+      const {value,stamp,count}=reading
       cityAir.textContent=airButton.textContent='AQI '+value
-      status.textContent='AQI '+value+' · '+count+' stations · '+prettyTime(stamp)+' IST'
-      haze({value,stamp,count})
+      status.textContent='Median '+value+' · '+count+' stations · '+prettyTime(stamp)+' IST'
+      haze(reading)
     }catch{
       status.textContent='No recent Mumbai reading available. Haze is off.'
       cityAir.textContent=airButton.textContent='AQI —'

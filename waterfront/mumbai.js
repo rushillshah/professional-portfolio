@@ -1,3 +1,5 @@
+import { indiaBand } from './air.js'
+
 // The corresponding reports and assumptions are linked from Scene settings.
 export const cityFacts={
   'piers-hit':{
@@ -41,13 +43,12 @@ export function carFact(){
 export function hazeFact(reading){
   const detail='Tiny particles in the air scatter light. Humidity can amplify that effect and blur the skyline even more.'
   if(!reading)return {title:'Haze over Mumbai',detail,source:'No recent AQI reading available'}
-  const {value,count,stamp}=reading
-  const bands=['Good','Satisfactory','Moderate','Poor','Very poor','Severe']
-  const category=bands[[50,100,200,300,400,500].findIndex(limit=>value<=limit)]
+  const {value,count,stamp,pm}=reading
+  const category=indiaBand(value)
   const time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).format(stamp)
   return {
     title:'Mumbai AQI '+value+' · '+category,
-    detail,
-    source:'Median of '+count+' stations · '+time+' IST'
+    detail:pm?'Fine particles blur the skyline. Across '+pm.count+' stations, the median PM₂.₅ score is '+pm.indian+' on India’s scale and about '+pm.american+' on the US daily scale.':detail,
+    source:'Overall · '+count+' stations · '+time+' IST'
   }
 }

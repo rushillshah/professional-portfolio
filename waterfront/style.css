@@ -64,7 +64,15 @@ button .ico,footer .ico{transition:transform .4s var(--ease)}
 #cars[aria-describedby] .car-halo,#cars[aria-describedby] .body{opacity:1}
 #cars[aria-describedby] .body>path:first-child{stroke:#fff0bf;stroke-width:1.1}
 #scene-tip small{display:block;margin-top:9px;color:#ffda9e;font-size:12px;line-height:1.35}
-.city-sources summary{font-weight:550;font-size:14px;margin-top:12px;cursor:pointer}
+.particles{margin-top:14px;padding:12px 0;border-block:1px solid #ffffff30}
+#details #particle-note{margin-top:0;font-weight:600;color:#fff}
+#particle-scores{display:grid;grid-template-columns:1fr 1fr;margin:11px 0 0}
+#particle-scores>div+div{padding-left:14px;border-left:1px solid #fff3}
+#particle-scores dt,#particle-scores span{font-size:13px;line-height:1.25}
+#particle-scores dd{margin:0}
+#particle-scores b{display:block;font-size:26px;line-height:1.25;letter-spacing:-.04em;color:#ffe0ad}
+#particle-scores span{display:block}
+.particles summary,.city-sources summary{font-weight:550;font-size:14px;margin-top:12px;cursor:pointer}
 #scene-tip{position:fixed;z-index:9;pointer-events:none;width:max-content;max-width:min(278px,calc(100% - 24px));padding:14px 18px;background:#0c1b30d9;border:1px solid #fff4;box-shadow:0 16px 50px #11203622;backdrop-filter:blur(18px);border-radius:18px;color:#fff;animation:land .23s var(--ease)}
 #scene-tip b{font-size:16px}#scene-tip span{display:block;font-size:14px;margin-top:4px;color:#edf1fa}
 
