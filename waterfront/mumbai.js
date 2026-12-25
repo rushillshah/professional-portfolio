@@ -48,7 +48,7 @@ export function hazeFact(reading){
   const time=new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}).format(stamp)
   return {
     title:'Mumbai AQI '+value+' · '+category,
-    detail:pm?'Fine particles blur the skyline. Across '+pm.count+' stations, the median PM₂.₅ score is '+pm.indian+' on India’s scale and about '+pm.american+' on the US daily scale.':detail,
+    detail:pm?'Median PM₂.₅ across '+pm.count+' stations scores '+pm.indian+' in India and about '+pm.american+' on the US daily scale. Changing the scale doesn’t change what you breathe.':detail,
     source:'Overall · '+count+' stations · '+time+' IST'
   }
 }
