@@ -1,5 +1,6 @@
 <svg class="rs-art" viewBox="0 0 1000 350" aria-label="Mumbai’s Bandra–Worli Sea Link" role="group">
       <defs>
+        <radialGradient id="traffic-light"><stop stop-color="#ffdf87"/><stop offset="1" stop-color="#ffbd45" stop-opacity="0"/></radialGradient>
         <linearGradient id="rsm-ocean" x2="0" y2="1"><stop stop-color="var(--haze)"/><stop offset="1" stop-color="var(--sea)"/></linearGradient>
         <g id="rsm-tower">
           <path d="M-109 0L-2 -124L105 0M-96 0L-2 -118L92 0M-83 0L-2 -112L79 0M-70 0L-2 -106L66 0M-57 0L-2 -100L53 0M-44 0L-2 -94L40 0M-31 0L-2 -88L27 0M-18 0L-2 -82L14 0" stroke="var(--pier)" opacity=".84" stroke-width=".95" fill="none"/>
@@ -19,15 +20,14 @@
         </radialGradient>
       <linearGradient id="mist-color" x2="0" y2="1"><stop stop-color="var(--dust)" stop-opacity="0"/><stop offset="1" stop-color="var(--dust)"/></linearGradient>
       </defs>
-      <path id="span-hit" role="button" tabindex="0" aria-label="Bandra–Worli Sea Link" class="hotspot" d="M0 252L473 241L579 143L676 219L772 111L889 232L1000 229V292H0Z" fill="transparent"/>
       <g id="rsm-day" class="hotspot" role="button" aria-label="Sunrise and sunset"><circle r="152" fill="url(#rsm-glow)" pointer-events="none"/><circle r="66" fill="var(--sun)"/></g>
       <g id="rsm-night" class="hotspot" role="button" aria-label="Moon phase"><g class="moon-disc">
         <circle r="45" fill="transparent"/>
         <circle pointer-events="none" id="moon-glow" r="100" fill="url(#lunar-halo)"/>
         <g id="lunar-face">
-          <circle r="40" fill="url(#earthshine)"/>
+          <circle id="lunar-shadow" r="40" fill="url(#earthshine)"/>
           <path id="moonLight" fill="url(#moon-surface)"/>
-          <g fill="#52556a" opacity=".09">
+          <g id="lunar-markings" fill="#52556a" opacity=".09">
             <path d="M-34 -7L-31 -14L-25 -17L-23 -20Q-21 -22 -19 -21C-15 -30 -4 -27 -4 -19L-7 -16L-5 -12L-10 -9L-13 -10L-16 -8L-19 -8L-20 -1L-25 0L-24 6L-28 10L-32 7L-31 3L-34 1Z"/>
             <path d="M2 -16Q8 -23 15 -16L14 -12L18 -9L21 -10L24 -7L22 -3L26 1L29 1L28 9L23 8L20 4L16 5L18 1L13 -1L9 0L7 -7L10 -8L3 -11Z"/>
             <ellipse cx="28" cy="-15" rx="3.5" ry="5"/>
@@ -37,15 +37,21 @@
         </g>
       </g></g>
       <g class="rs-flock" fill="var(--pier)"></g>
-      <g id="rsm-city"></g>
+      <g id="rsm-city" class="hotspot" tabindex="0" role="button" aria-label="Energy in Mumbai buildings"></g>
       <g id="rsm-windows"></g>
       <path id="mist" opacity="0" d="M0 111H1000V286H0Z" fill="url(#mist-color)"/><path d="M0 286H1000V350H0Z" fill="url(#rsm-ocean)"/>
       <g id="ripples" aria-hidden="true"></g>
-      <g id="rsm-glint" fill="var(--sun)" opacity=".6"></g>
+      <defs><g id="glint-pattern"></g></defs>
+      <use id="rsm-glint" href="#glint-pattern" color="#fff2cf"/>
+      <use id="sun-glint" href="#glint-pattern" color="var(--sun)"/>
+      <path id="water-hit" class="hotspot" tabindex="0" role="button" aria-label="Arabian Sea water quality" fill="transparent" d="M0 286H1000V620H0Z"/>
       <g transform="matrix(1,-.024,0,1,0,276)">
+        <path id="span-hit" role="button" tabindex="0" aria-label="Bandra–Worli Sea Link" class="hotspot" d="M0 -5H484L568 -108L579 -117L589 -108L653 -12H671L762 -138L772 -147L782 -138L887 -6H1000V12H0Z" fill="transparent"/>
         <path d="M0 0H1000V34H0Z" fill="url(#rsm-piers)"/>
         <path d="M0 -16H1000V-4H0Z" fill="url(#rsm-posts)"/>
-        <g id="cars"></g>
+        <g id="cars" class="hotspot" tabindex="0" role="button" aria-label="Traffic and car emissions in Mumbai">
+          <rect x="0" y="-16" width="1000" height="17" fill="transparent"/>
+        </g>
         <use href="#rsm-tower" transform="translate(579 0) scale(.84)"/>
         <use href="#rsm-tower" transform="translate(772 0) scale(1.07)"/>
         <path d="M0 -3H1000V3H0Z" fill="var(--pier)"/>
@@ -57,5 +63,6 @@
           <circle cx="578" cy="-109" r="2" fill="#ff7d59"/><circle cx="771" cy="-139" r="2" fill="#ff7d59"/>
         </g>
       </g>
+      <g id="cranes" class="hotspot" tabindex="0" role="button" aria-label="Construction dust in Mumbai" fill="transparent"></g>
       <g id="shore-rocks" aria-hidden="true"></g>
     </svg>

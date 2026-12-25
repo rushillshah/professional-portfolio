@@ -1,3 +1,5 @@
+import { carFact, cityFacts } from './mumbai.js'
+import { seaBirds } from './flight.js'
 import { createMonsoon, conditions, weatherLifetime } from './monsoon.js'
 import { shoreline } from './shoreline.js'
 import SunCalc from 'suncalc'
@@ -127,12 +129,18 @@ function waterfront(){
     const nx=690+160*clamp((t-b+(t<b?1440:0))/(1440-b+a))
     function move(s,x,y,opacity){const item=get(s);item.setAttribute('transform','translate('+x+' '+y+')');item.style.opacity=clamp(opacity)}
     const sunVisibility=(1-weather)*(1-.24*cloudAmount)
-    const moonVisibility=clamp((6-distance)/32)*clamp(lunar.altitude*16)*(1-.24*cloudAmount-.17*weather)
+    const night=clamp(-distance/30)
+    const moonVisibility=night*night*(3-2*night)*clamp(lunar.altitude*16)*(1-.24*cloudAmount-.17*weather)
+    // As the sky brightens, the shaded limb disappears before the sunlit face.
+    get('#lunar-shadow').style.opacity=night**3
+    get('#lunar-markings').style.opacity=.09*night**2
+    get('#moon-glow').style.opacity=.22*lunar.fraction*night**2
     move('#rsm-day',x,y,clamp((distance+28)/28)*sunVisibility)
     move('#rsm-night',nx,215-206*clamp(Math.sin(lunar.altitude)),moonVisibility)
     const sunlight=clamp((distance+24)/25)*sunVisibility*.76
     const moonlight=moonVisibility*lunar.fraction*.85*(1-.16*weather)
-    move('#rsm-glint',sunlight>moonlight?x:nx,0,Math.max(sunlight,moonlight))
+    move('#rsm-glint',nx,0,moonlight)
+    move('#sun-glint',x,0,sunlight)
     drawStars(instant,clamp((-distance-10)/56),hazeLevel,lunar.fraction*clamp(Math.sin(lunar.altitude)*1.6),.35*cloudAmount+.65*weather)
     get('.rs-flock').style.opacity=(1-weather)*day
     get('#rsm-lamps').style.opacity=1-day
@@ -167,7 +175,6 @@ function waterfront(){
     // Keep the glow on the illuminated side without shifting the Moon's hover target.
     const offset=32*(1-fraction)
     get('#lunar-halo').setAttribute('gradientTransform',tilt+' translate('+offset+' 0) scale('+(1-offset/100)+')')
-    get('#moon-glow').style.opacity=.22*fraction
     const lunarFacts={
       'New moon':'The sunlit face points away from us.',
       'First quarter':'Half of the visible face is lit, and the lit part is growing.',
@@ -306,8 +313,7 @@ function waterfront(){
   function seaSurface(){
     const tint=(parent,fill,opacity)=>{const p=make('path',{fill,opacity});get(parent).append(p);return p}
     const water=[tint('#ripples','var(--pier)',.115),tint('#ripples','var(--haze)',.22),tint('#ripples','var(--shore)',.15)]
-    const glints=[.14,.31,.48,.68].map(opacity=>tint('#rsm-glint','currentColor',opacity))
-    get('#rsm-glint').style.color='var(--sun)'
+    const glints=[.14,.31,.48,.68].map(opacity=>tint('#glint-pattern','currentColor',opacity))
     let seed=71
     const rand=()=>((seed=seed*16807%2147483647)/2147483647)
     const patches=[]
@@ -362,15 +368,12 @@ function waterfront(){
         beam.append(make('path',{d:'M8 -3L21 -2L8 -1Z',fill:'#fffdd4',opacity:.36}))
         beam.append(make('circle',{cx:8,cy:-2.6,r:1.3,fill:'#fff9c6'}))
         beam.append(make('circle',{cx:-8,cy:-2.5,r:1.1,fill:'#fc573b'}))
-        el.append(body,beam);get('#cars').append(el)
+        const halo=make('ellipse',{class:'car-halo',cx:0,cy:-4,rx:13,ry:8,fill:'url(#traffic-light)'})
+        el.append(halo,body,beam);get('#cars').append(el)
         fleet.push({x,el,direction,scale:(direction<0?.72:.95)*(i%3===0?1.14:1)})
       })
     }
-    const birds=[[654,79,1],[696,65,.8],[617,96,.64],[720,110,.61]].map(([x,y,size],i)=>{
-      const el=make('path',{})
-      get('.rs-flock').append(el)
-      return {x,y,size,el,i}
-    })
+    const fly=seaBirds(get('.rs-flock'),make)
     const waves=seaSurface()
     let last=-1000,start=performance.now()
     function frame(now){
@@ -382,13 +385,7 @@ function waterfront(){
         const dx=((x+t*(direction===1?39:-29))%1040+1040)%1040-20
         el.setAttribute('transform','translate('+dx.toFixed(2)+' '+(direction<0?-6:-3)+') scale('+(scale*direction)+' '+scale+')')
       }
-      for(const {x,y,size,el,i} of birds){
-        const p=t*(.32+i*.034)+i*1.87,stroke=Math.sin(t*(7.4+i*.5)+i)*Math.pow(Math.max(0,Math.cos(p*1.91)),2)
-        const tip=-6+stroke*8,elbow=-5+stroke*3.4
-        const dx=x+68*Math.sin(p*.59)+9*Math.cos(p),dy=y+14*Math.sin(p)+4*Math.cos(p*2.1)
-        el.setAttribute('d','M0 2Q-5 '+elbow+' -15 '+tip+' Q-5 '+(elbow-3.2)+' 0 -1 Q5 '+(elbow-3.2)+' 15 '+tip+' Q5 '+elbow+' 0 2')
-        el.setAttribute('transform','translate('+dx+' '+dy+') rotate('+(12*Math.sin(p+.4))+') scale('+size+')')
-      }
+      fly(t)
     }
     let animation
     function run(now){frame(now);if(!reduce.matches)animation=requestAnimationFrame(run)}
@@ -400,10 +397,19 @@ function waterfront(){
 
   // Details
   const tip=get('#scene-tip'),sun=get('#rsm-day'),orb=get('#rsm-night'),bridge=get('#span-hit')
+  const cars=get('#cars')
   const labels=new Map([[bridge,'Bandra–Worli Sea Link'],[sun,'Mumbai today'],[orb,'Moon over Mumbai']])
   bridge.dataset.detail='Across Mahim Bay, from Bandra in the north to Worli in the south.'
-  let activeSpot=null, pinned=false
+  function setFact(el,{title,detail,source}){
+    labels.set(el,title)
+    el.dataset.detail=detail
+    el.dataset.source=source
+  }
+  for(const [id,fact] of Object.entries(cityFacts))setFact(get('#'+id),fact)
+  labels.set(cars,'Mumbai traffic')
+  let activeSpot=null,pinned=false,hoverDelay,hoverPoint
   function dismiss(){
+    clearTimeout(hoverDelay)
     if(activeSpot)activeSpot.removeAttribute('aria-describedby')
     activeSpot=null
     pinned=false
@@ -419,28 +425,57 @@ function waterfront(){
     if(activeSpot){
       tip.querySelector('b').textContent=activeSpot.dataset.phase||labels.get(activeSpot)
       tip.querySelector('span').textContent=activeSpot.dataset.detail
+      const source=tip.querySelector('small')
+      source.hidden=!activeSpot.dataset.source
+      source.textContent=activeSpot.dataset.source||''
     }
+  }
+  function positionTip(el,event){
+    const sky=el===sun||el===orb
+    const box=el.getBoundingClientRect()
+    const pointer=!sky&&event.clientX!==undefined&&(event.clientX||event.clientY)
+    const x=pointer?event.clientX:box.left+box.width*.5
+    const y=pointer?event.clientY:sky?box.top+box.height*.5:box.top
+    const gap=sky?Math.min(86,box.width*.24+12):22
+    const above=y-gap-tip.offsetHeight
+    tip.style.left=Math.max(12,Math.min(innerWidth-tip.offsetWidth-12,x-tip.offsetWidth/2))+'px'
+    tip.style.top=Math.max(8,Math.min(innerHeight-tip.offsetHeight-10,above>=12?above:y+gap))+'px'
   }
   function showDetails(el,event){
     if(el.getAttribute('aria-hidden')==='true')return
-    if(activeSpot!==el)dismiss()
+    if(activeSpot!==el){
+      dismiss()
+      if(el===cars)setFact(el,carFact())
+    }
     activeSpot=el
     el.setAttribute('aria-describedby','scene-tip')
     updateDetails()
     tip.hidden=false
-    const box=el.getBoundingClientRect(),isBridge=el===bridge
-    const x=isBridge?(event.clientX||innerWidth*.56):box.left+box.width*.5
-    const y=isBridge?Math.min(event.clientY||box.top,box.top+8):box.top+box.height*.5
-    const gap=isBridge?22:Math.min(86,box.width*.24+12)
-    const above=y-gap-tip.offsetHeight
-    tip.style.left=Math.max(12,Math.min(innerWidth-tip.offsetWidth-12,x-tip.offsetWidth/2))+'px'
-    tip.style.top=Math.max(72,Math.min(innerHeight-tip.offsetHeight-10,above>72?above:isBridge?(event.clientY||box.top)+gap:y+gap))+'px'
+    positionTip(el,event)
   }
   for(const el of labels.keys()){
-    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showDetails(el,e)})
-    el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&el===activeSpot)dismiss()})
+    el.addEventListener('pointerenter',e=>{
+      if(e.pointerType!=='mouse'||pinned)return
+      clearTimeout(hoverDelay)
+      hoverPoint=e
+      hoverDelay=setTimeout(()=>showDetails(el,hoverPoint),110)
+    })
+    el.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='mouse'||pinned)return
+      if(activeSpot!==el){hoverPoint=e;return}
+      if(el===sun||el===orb)return
+      if(!hoverPoint||Math.abs(e.clientX-hoverPoint.clientX)>100){
+        hoverPoint=e
+        positionTip(el,e)
+      }
+    })
+    el.addEventListener('pointerleave',e=>{
+      if(e.pointerType!=='mouse')return
+      clearTimeout(hoverDelay)
+      if(el===activeSpot&&!pinned)dismiss()
+    })
     el.addEventListener('focus',e=>{if(el.matches(':focus-visible'))showDetails(el,e)})
-    el.addEventListener('blur',()=>{if(activeSpot===el)dismiss()})
+    el.addEventListener('blur',()=>{if(el===activeSpot)dismiss()})
     el.addEventListener('click',e=>{
       if(activeSpot===el&&pinned){dismiss();return}
       showDetails(el,e);pinned=true
@@ -452,7 +487,7 @@ function waterfront(){
   window.addEventListener('scroll',dismiss,{passive:true})
   window.addEventListener('resize',dismiss)
   document.addEventListener('pointerdown',e=>{if(!activeSpot?.contains(e.target))dismiss()})
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeSpot){e.stopPropagation();dismiss()}})
 
   // Navigation
   function startNavigation(){

@@ -58,6 +58,8 @@ export function shoreline(get,make){
     const frame=make('g',{transform:'translate('+x+' '+y+') scale('+(scale*facing)+' '+scale+')',
       fill:'none',stroke:'var(--shore)','stroke-linejoin':'round','stroke-width':0})
     city.append(frame)
+    get('#cranes').append(make('path',{transform:frame.getAttribute('transform'),
+      d:'M-14 -11H34V5H20V15H6V30H-6V5H-14Z'}))
     // The mast disappears behind the unfinished roof. The short arm carries the counterweight.
     let truss='',bracing=''
     for(let i=0;i<10;i++)bracing+='M-1 '+(i*3)+'l2 1.5 -2 1.5'

@@ -1,5 +1,5 @@
 .monsoon{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-#rsm-stars,#rsm-night,#rsm-day,#rsm-glint,#rsm-lamps,#rsm-windows,#rsm-city,.rs-flock{transition:opacity .45s}
+#rsm-stars,#rsm-night,#rsm-day,#rsm-glint,#sun-glint,#rsm-lamps,#rsm-windows,#rsm-city,.rs-flock{transition:opacity .45s}
 @keyframes land{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 .slider{position:relative;display:flex;align-items:center;min-width:54px;flex:1;height:44px;isolation:isolate}
 .slider:before{content:"";position:absolute;width:100%;height:7px;border-radius:10px;background:linear-gradient(90deg,#25345e,#61587c 19%,#e79581 28%,#ffce91 34%,#91c7e6 48%,#9bc6e5 62%,#ffb96e 73%,#e8907b 77%,#574f79 84%,#243351);z-index:-1}

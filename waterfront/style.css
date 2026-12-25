@@ -58,7 +58,13 @@ button .ico,footer .ico{transition:transform .4s var(--ease)}
 #refresh:disabled svg{animation:spin 1s infinite linear}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hotspot{pointer-events:visiblePainted;cursor:help;outline:none}
-.hotspot[aria-hidden=true]{pointer-events:none}
+.hotspot[aria-hidden=true],#cars>g{pointer-events:none}
+@media(pointer:coarse){#cars>rect{y:-23px;height:31px}}
+#cars .car-halo{opacity:0;transition:opacity .25s}
+#cars[aria-describedby] .car-halo,#cars[aria-describedby] .body{opacity:1}
+#cars[aria-describedby] .body>path:first-child{stroke:#fff0bf;stroke-width:1.1}
+#scene-tip small{display:block;margin-top:9px;color:#ffda9e;font-size:12px;line-height:1.35}
+.city-sources summary{font-weight:550;font-size:14px;margin-top:12px;cursor:pointer}
 #scene-tip{position:fixed;z-index:9;pointer-events:none;width:max-content;max-width:min(278px,calc(100% - 24px));padding:14px 18px;background:#0c1b30d9;border:1px solid #fff4;box-shadow:0 16px 50px #11203622;backdrop-filter:blur(18px);border-radius:18px;color:#fff;animation:land .23s var(--ease)}
 #scene-tip b{font-size:16px}#scene-tip span{display:block;font-size:14px;margin-top:4px;color:#edf1fa}
 

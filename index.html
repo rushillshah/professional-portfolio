@@ -55,7 +55,7 @@
   <div class="landscape"><div class="deep"></div><!--BRIDGE--></div>
   <canvas class="monsoon" aria-hidden="true" hidden></canvas>
 </div>
-<div id="scene-tip" role="tooltip" hidden><b></b><span></span></div>
+<div id="scene-tip" role="tooltip" hidden><b></b><span></span><small hidden></small></div>
 <header class="top">
  <div class="wrap bar">
     <a class="portrait" aria-label="Rushill Shah on LinkedIn" href="https://www.linkedin.com/in/rushill-shah-1889a3145/" target="_blank" rel="noopener noreferrer"><img src="/favicon.png" alt="Rushill Shah" width="46" height="46"><span>{{FaLinkedin}}</span></a>
@@ -86,6 +86,12 @@
   <p id="air-reading" aria-live="polite">Checking Mumbai stations…</p>
   <small>Indian AQI · Median of reporting stations in Mumbai. The haze reflects this reading even when you preview a different time.</small>
   <small>Air quality from CPCB’s monitoring stations via <a href="https://www.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69" target="_blank" rel="noopener">data.gov.in</a> and <a href="https://api.dharun.dev/docs/air-quality" target="_blank" rel="noopener">India API</a> under the Government Open Data License – India. Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Moon by <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener noreferrer">Astronomy Engine</a>. Western sky from the <a href="https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html" target="_blank" rel="noopener noreferrer">Yale Bright Star Catalog</a>.</small>
+  <details class="city-sources">
+    <summary>Mumbai data sources</summary>
+    <small>Water samples and construction orders · <a href="https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Environment/Docs/BMC%20ENGLISH%20ESR%202025-26.pdf#page=58" target="_blank" rel="noopener">BMC Environment Status Report 2025–26</a>, pages 56 and 97.</small>
+    <small>Building emissions · <a href="https://www.mcgm.gov.in/irj/go/km/docs/documents/Environment/Climate/MCAP%20Summary%20for%20Policymakers.pdf#page=6" target="_blank" rel="noopener">Mumbai Climate Action Plan</a>, 2019 inventory.</small>
+    <small>Citywide travel times · <a href="https://www.tomtom.com/traffic-index/city/mumbai/" target="_blank" rel="noopener">TomTom Traffic Index 2025</a>. Congestion measures extra travel time compared with free-flow traffic. Car examples assume 10–15 km/L and <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle" target="_blank" rel="noopener">2.35 kg of tailpipe CO₂ per litre of petrol</a>. Actual emissions vary by fuel, car and driving conditions.</small>
+  </details>
 </aside>
 <main id="views">
   <section data-pane="home" aria-label="Introduction">
