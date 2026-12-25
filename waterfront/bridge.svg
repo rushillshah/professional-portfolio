@@ -12,7 +12,7 @@
           <stop stop-color="#fffbea"/><stop offset=".72" stop-color="#fff1d6"/><stop offset="1" stop-color="#e3cfad"/>
         </radialGradient>
         <radialGradient id="earthshine">
-          <stop stop-color="#43536c"/><stop offset=".84" stop-color="#64758c"/><stop offset="1" stop-color="#96a4b7"/>
+          <stop stop-color="#192539"/><stop offset=".84" stop-color="#25354c"/><stop offset="1" stop-color="#40526b"/>
         </radialGradient>
         <radialGradient id="lunar-halo">
           <stop offset=".4" stop-color="#fff2cb"/><stop offset=".56" stop-color="#fff2cb" stop-opacity=".42"/><stop offset="1" stop-color="#fff2cb" stop-opacity="0"/>
@@ -34,7 +34,7 @@
             <circle cx="-15" cy="6" r="3.5"/><circle cx="-18" cy="12" r="2.5"/>
             <circle cx="9" cy="19" r="2"/><circle cx="18" cy="12" r="3"/>
           </g>
-          <circle r="39.55" fill="none" stroke="#f6f5ec" stroke-opacity=".62" stroke-width=".9"/>
+          <circle r="39.55" fill="none" stroke="#f6f5ec" stroke-opacity=".38" stroke-width=".9"/>
         </g>
       </g></g>
       <g class="rs-flock" fill="var(--pier)"></g>
