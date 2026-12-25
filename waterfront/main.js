@@ -127,12 +127,13 @@ function waterfront(){
     const x=635+222*clamp(f),y=203-117*Math.sin(Math.PI*clamp(f))+Math.max(0,-distance)*3
     const nx=690+160*clamp((t-b+(t<b?1440:0))/(1440-b+a))
     function move(s,x,y,opacity){const item=get(s);item.setAttribute('transform','translate('+x+' '+y+')');item.style.opacity=clamp(opacity)}
-    const visibility=(1-weather)*(1-.24*cloudAmount)
-    move('#rsm-day',x,y,clamp((distance+28)/28)*visibility)
-    move('#rsm-night',nx,215-206*clamp(Math.sin(lunar.altitude)),clamp((6-distance)/32)*clamp(lunar.altitude*16)*visibility)
-    const sunlight=clamp((distance+24)/25)
-    const reflected=sunlight>.03?sunlight*.76:clamp(lunar.altitude*16)*lunar.fraction*.85
-    move('#rsm-glint',sunlight>.03?x:nx,0,visibility*reflected)
+    const sunVisibility=(1-weather)*(1-.24*cloudAmount)
+    const moonVisibility=clamp((6-distance)/32)*clamp(lunar.altitude*16)*(1-.24*cloudAmount-.17*weather)
+    move('#rsm-day',x,y,clamp((distance+28)/28)*sunVisibility)
+    move('#rsm-night',nx,215-206*clamp(Math.sin(lunar.altitude)),moonVisibility)
+    const sunlight=clamp((distance+24)/25)*sunVisibility*.76
+    const moonlight=moonVisibility*lunar.fraction*.85*(1-.16*weather)
+    move('#rsm-glint',sunlight>moonlight?x:nx,0,Math.max(sunlight,moonlight))
     drawStars(instant,clamp((-distance-10)/56),hazeLevel,lunar.fraction*clamp(Math.sin(lunar.altitude)*1.6),.35*cloudAmount+.65*weather)
     get('.rs-flock').style.opacity=(1-weather)*day
     get('#rsm-lamps').style.opacity=1-day

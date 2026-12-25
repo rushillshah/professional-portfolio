@@ -1,4 +1,8 @@
 {
+  "redirects": [
+    { "source": "/favicon.svg", "destination": "/favicon.png", "permanent": true },
+    { "source": "/favicon.ico", "destination": "/favicon.png", "permanent": true }
+  ],
   "build": {
     "env": {
       "NPM_CONFIG_LEGACY_PEER_DEPS": "true"

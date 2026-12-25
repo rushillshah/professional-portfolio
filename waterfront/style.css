@@ -272,6 +272,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 }
 @media(min-aspect-ratio:2/1){
  .landscape{scale:1 .81}
+ .moon-disc{transform:scaleY(calc(1 / .81));transform-origin:0 0}
 }
 @media(max-height:560px) and (orientation:landscape){
  body{--head:58px;--base:65px;--foot:8px}
