@@ -193,11 +193,23 @@
       <div class="entry">{{ChartNoAxesCombined}}<div><h3>Testing the idea</h3><p>We agree on a limit, try it on real orders and see how much sooner quotes go out.</p></div></div>
     </article>
     <article id="engineering" hidden>
-      <h2>Technical background</h2>
-      <div class="entry">{{Blocks}}<div><h3>Interfaces</h3><p>React, Next.js, TypeScript, JavaScript, styled-components and WebRTC.</p></div></div>
-      <div class="entry">{{Database}}<div><h3>Data &amp; services</h3><p>PostgreSQL, MySQL, Node.js, Python, Flask, Django, Elixir, Erlang, Phoenix and API design.</p></div></div>
-      <div class="entry">{{BrainCircuit}}<div><h3>AI &amp; search</h3><p>Retrieval, embeddings, pgvector, Weaviate, Cohere, model evaluation and QLoRA.</p></div></div>
-      <div class="entry">{{Terminal}}<div><h3>Infrastructure &amp; tools</h3><p>AWS, Docker, Kubernetes, Linux, Git, CI/CD, browser testing, C++ and Java.</p></div></div>
+      <div class="engineering-intro">
+        <div>
+          <h2>Systems architecture</h2>
+          <p>Writing software is increasingly the easy part. Knowing what to build, why it matters, and how it should all fit together is where I spend most of my time.</p>
+        </div>
+      </div>
+      <button type="button" id="skills-toggle" class="visit" aria-expanded="false" aria-controls="technical-skills">
+        {{CodeXml}}<span>View technical skills</span>{{ChevronDown}}
+      </button>
+      <div id="technical-skills" inert>
+        <div class="skill-list">
+          <div class="entry">{{Blocks}}<div><h3>Interfaces</h3><p>React, Next.js, TypeScript, JavaScript, styled-components and WebRTC.</p></div></div>
+          <div class="entry">{{Database}}<div><h3>Data &amp; services</h3><p>PostgreSQL, MySQL, Node.js, Python, Flask, Django, Elixir, Erlang, Phoenix and API design.</p></div></div>
+          <div class="entry">{{BrainCircuit}}<div><h3>AI &amp; search</h3><p>Retrieval, embeddings, pgvector, Weaviate, Cohere, model evaluation and QLoRA.</p></div></div>
+          <div class="entry">{{Terminal}}<div><h3>Infrastructure &amp; tools</h3><p>AWS, Docker, Kubernetes, Linux, Git, CI/CD, browser testing, C++ and Java.</p></div></div>
+        </div>
+      </div>
     </article>
   </section>
   <section data-pane="contact" class="sheet" aria-label="Contact" hidden>

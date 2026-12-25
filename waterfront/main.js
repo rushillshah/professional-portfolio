@@ -437,6 +437,14 @@ function waterfront(){
       }
     }
     const views=get('#views'),bar=get('nav i')
+    const toggle=get('#skills-toggle'),skills=get('#technical-skills')
+    function showSkills(open){
+      toggle.setAttribute('aria-expanded',String(open))
+      toggle.querySelector('span').textContent=open?'Hide technical skills':'View technical skills'
+      get('.engineering-intro').inert=open
+      skills.inert=!open
+    }
+    toggle.onclick=()=>showSkills(skills.inert)
     let index=0,first=true
     function moveIndicator(){
       const link=get('nav [aria-current]')
@@ -467,6 +475,7 @@ function waterfront(){
         select(tab,tab===current)
         document.getElementById(tab.getAttribute('aria-controls')).hidden=tab!==current
       }
+      if(!skills.inert&&current?.hash!=='#skills/engineering')showSkills(false)
       if(page==='work')showProjectName()
       next.scrollTop=0
       moveIndicator()
@@ -494,6 +503,11 @@ function waterfront(){
     },{passive:true})
     window.addEventListener('keydown',e=>{
       if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||get('#details').matches(':popover-open'))return
+      if(e.key==='Escape'&&!skills.inert){
+        showSkills(false)
+        toggle.focus()
+        return
+      }
       if(e.key==='Escape'&&prefs.section!=='home'){location.hash='home';return}
       const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
       if(!dir)return

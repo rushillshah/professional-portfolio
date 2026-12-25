@@ -162,6 +162,14 @@ h2{font-size:clamp(33px,min(3.35vw,5.8dvh),60px);letter-spacing:-.028em;font-wei
 .entry>.ico{margin-top:.1em;color:#f0f4ffdf}
 h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025em}
 .entry p{font-size:.92em;line-height:1.42;margin-top:.23em;color:#f1f5ffde}
+.engineering-intro,#technical-skills{display:grid;grid-template-rows:1fr;transition:grid-template-rows .42s var(--ease),opacity .28s}
+.engineering-intro[inert],#technical-skills[inert]{grid-template-rows:0fr;opacity:0}
+.engineering-intro>div,.skill-list{min-height:0;overflow:hidden}
+#engineering .engineering-intro h2{display:block}
+.engineering-intro p{padding-bottom:1em;max-width:48ch}
+#skills-toggle{color:#ffe0a9;gap:.55em}
+#skills-toggle .lucide-chevron-down{width:1em;height:1em;transition:rotate .35s var(--ease)}
+#skills-toggle[aria-expanded=true] .lucide-chevron-down{rotate:180deg}
 .entry a{text-decoration:underline;text-underline-offset:3px}
 .email-row{position:relative;margin:1.5em 0;justify-content:space-between;padding:8px 0;border-block:1px solid #ffffff45;font-size:.95em;font-weight:540}
 .email-row a,.networks a{gap:.7em}
@@ -244,7 +252,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 }
 @media(max-width:385px){
  .actions #air svg{display:none}.timebox,.timebox time{font-size:11px}.portrait{width:35px;height:35px}.actions button{padding:0 9px;min-width:38px}.actions{gap:4px}
- .email-row a .ico,.visit .ico{display:none}.email-row{font-size:13px}
+ .email-row a .ico,a.visit .ico{display:none}.email-row{font-size:13px}
 
 }
 @media(max-width:550px) and (max-height:700px){
@@ -337,6 +345,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .networks a{min-height:25px}
  .sheet[data-pane=contact] .networks{margin:4px 0}
  .sheet[data-pane=skills] .entry{margin-block:3px}
+ .sheet #technical-skills .entry{margin-block:1px}
  .sheet[data-pane=skills] .entry p{margin-top:0}
  .sheet[data-pane=contact]>p{display:none}
  .sheet .subnav{top:5px}
@@ -432,7 +441,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .milestones{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:0}
  .milestones a{padding:.55em 0}
  .milestones strong{font-size:1.6em}
- #story,#product,#engineering{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+ #story,#product,.skill-list{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
  [data-pane=skills] .entry{width:auto}
  .subnav{left:25%}
 
