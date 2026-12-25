@@ -8,12 +8,15 @@
         </g>
         <pattern id="rsm-piers" width="42" height="40" patternUnits="userSpaceOnUse"><path d="M0 0H12L8 6V40H4V6Z" fill="var(--pier)"/></pattern>
         <radialGradient id="rsm-glow"><stop stop-color="var(--sun)" stop-opacity=".5"/><stop offset="1" stop-color="var(--sun)" stop-opacity="0"/></radialGradient>
-        <linearGradient id="mist-color" x2="0" y2="1"><stop stop-color="var(--dust)" stop-opacity="0"/><stop offset="1" stop-color="var(--dust)"/></linearGradient>
+        <radialGradient id="moon-surface" cx="63%" cy="48%" r="65%">
+        <stop stop-color="#fff7dc"/><stop offset=".76" stop-color="#fbeaca"/><stop offset="1" stop-color="#e7d5b8"/>
+      </radialGradient>
+      <linearGradient id="mist-color" x2="0" y2="1"><stop stop-color="var(--dust)" stop-opacity="0"/><stop offset="1" stop-color="var(--dust)"/></linearGradient>
       </defs>
-      <g id="rsm-stars" fill="#fffbdf"></g>
       <path id="span-hit" role="button" tabindex="0" aria-label="Bandra–Worli Sea Link" class="hotspot" d="M0 252L473 241L579 143L676 219L772 111L889 232L1000 229V292H0Z" fill="transparent"/>
       <g id="rsm-day" class="hotspot" role="button" aria-label="Sunrise and sunset"><circle r="152" fill="url(#rsm-glow)" pointer-events="none"/><circle r="66" fill="var(--sun)"/></g>
-      <g id="rsm-night" class="hotspot" role="button" aria-label="Moon phase"><circle r="45" fill="transparent"/><circle pointer-events="none" id="moon-glow" r="100" fill="url(#rsm-glow)" opacity=".27"/><path id="moonLight" fill="#fff0cc"/></g>
+      <g id="rsm-night" class="hotspot" role="button" aria-label="Moon phase"><circle r="45" fill="transparent"/><circle pointer-events="none" id="moon-glow" r="100" fill="url(#rsm-glow)" opacity=".27"/><circle r="40" fill="#18243a"/>
+        <path id="moonLight" fill="url(#moon-surface)"/></g>
       <g class="rs-flock" fill="var(--pier)"></g>
       <path d="M0 285L235 267L318 273L414 257L536 269L779 244L869 252L1000 216V300H0Z" fill="var(--shore)" opacity=".16"/>
       <path id="rsm-city" fill="var(--shore)" opacity=".44"/>

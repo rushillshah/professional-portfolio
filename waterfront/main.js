@@ -1,4 +1,6 @@
 import SunCalc from 'suncalc'
+import { litDisc, moonAt } from './astronomy.js'
+import { starField } from './starlight.js'
 
 function waterfront(){
   const root=document.getElementById('rs-waterfront')
@@ -20,7 +22,7 @@ function waterfront(){
   }
   for(const key of Object.keys(theme))theme[key]=theme[key].split(' ').map(rgb)
   const blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],clamp(t)))
-  let x=0,path='M0 286',windows='',stars=''
+  let x=0,path='M0 286',windows=''
   for(let i=0;x<1000;i++){
     const w=6+((i*17)%12), h=7+((i*43)%31)+(x>861?((i*37)%82):0)
     path+='V'+(286-h)+'h'+w+'v'+h+'h2'
@@ -32,10 +34,7 @@ function waterfront(){
   get('#rsm-city').setAttribute('d',path+'Z')
   get('#rsm-windows').setAttribute('d',windows)
   const make=(tag,obj)=>{const el=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in obj)el.setAttribute(k,obj[k]);return el}
-  for(let i=0;i<144;i++){
-    const cx=500+((i*311)%500),cy=(i*i*11%329)-150
-    get('#rsm-stars').append(make('circle',{cx,cy,r:.48+i%4*.23,opacity:.3+i%6*.1}))
-  }
+  const drawStars=starField(get('#rsm-stars'))
   const drops=get('.rs-drizzle')
   const sheet=make('svg',{width:130,height:120,xmlns:'http://www.w3.org/2000/svg'})
   for(let i=0;i<15;i++) sheet.append(make('path',{d:'M'+(6+i*53%124)+' '+(i*89%101)+'l-3 14',stroke:'#fff','stroke-width':1,opacity:.75}))
@@ -70,10 +69,10 @@ function waterfront(){
   function labelSound(){
     const playing=enabled&&ctx?.state==='running'
     const name=playing?'Sound on':enabled?'Play sound':'Sound off'
-    sound.querySelector('span').textContent=name
+    sound.title=playing?'Mute sound':'Play sound'
     sound.setAttribute('aria-label',name)
     sound.setAttribute('aria-pressed',String(playing))
-    get('#rs-wave').setAttribute('d',playing?'M16 8q4 4 0 8M19 5q7 7 0 14':enabled?'M16 8v8l6-4z':'m16 9 6 6m0-6-6 6')
+    get('#rs-wave').setAttribute('d',playing?'M16 8q4 4 0 8M19 5q7 7 0 14':'m16 9 6 6m0-6-6 6')
   }
   function resumeAudio(){
     if(!enabled||!ctx||ctx.state==='running'||document.hidden)return
@@ -131,17 +130,17 @@ function waterfront(){
     root.style.setProperty('--ink',r*.26+g*.64+bl*.1>126?'#112031':'#fff9f0')
     root.classList.toggle('dark',distance < -20)
     root.style.setProperty('--dust',day>.4?'#efdbb7':'#9fa6bf')
-    const instant=new Date(+today+(t-720)*60000)
+    const instant=live?current:new Date(+today+(t-720)*60000)
     const lunar=moon(instant)
     const x=635+222*clamp(f),y=203-117*Math.sin(Math.PI*clamp(f))+Math.max(0,-distance)*3
     const nx=690+160*clamp((t-b+(t<b?1440:0))/(1440-b+a))
     function move(s,x,y,opacity){const item=get(s);item.setAttribute('transform','translate('+x+' '+y+')');item.style.opacity=clamp(opacity)}
     move('#rsm-day',x,y,(distance+28)/28*(prefs.rain?0:1))
-    move('#rsm-night',nx,215-155*clamp(Math.sin(lunar.altitude)),clamp((6-distance)/32)*clamp(lunar.altitude*16)*(prefs.rain?0:1))
+    move('#rsm-night',nx,215-206*clamp(Math.sin(lunar.altitude)),clamp((6-distance)/32)*clamp(lunar.altitude*16)*(prefs.rain?0:1))
     const sunlight=clamp((distance+24)/25)
     const reflected=sunlight>.03?sunlight*.76:clamp(lunar.altitude*16)*lunar.fraction*.85
     move('#rsm-glint',sunlight>.03?x:nx,0,prefs.rain?0:reflected)
-    get('#rsm-stars').style.opacity=prefs.rain?0:clamp((-distance-10)/56)*(1-hazeLevel*.82)
+    drawStars(instant,clamp((-distance-10)/56),hazeLevel,lunar.fraction*clamp(Math.sin(lunar.altitude)*1.6),weather)
     get('.rs-flock').style.opacity=prefs.rain?0:day
     get('#rsm-lamps').style.opacity=1-day
     get('#cars').style.setProperty('--lamps',1-day)
@@ -159,28 +158,30 @@ function waterfront(){
     mixAudio()
   }
   const lunarPath=get('#moonLight')
+  let lastMinute, lunarState
   function moon(date) {
-    const {phase,fraction,angle}=SunCalc.getMoonIllumination(date)
-    const {parallacticAngle,altitude}=SunCalc.getMoonPosition(date,19.04,72.82)
-    const side=2*fraction-1
-    const name=phase<.018||phase>.982?'New moon':phase<.23?'Waxing crescent':phase<.27?'First quarter':phase<.48?'Waxing gibbous':phase<.52?'Full moon':phase<.73?'Waning gibbous':phase<.77?'Last quarter':'Waning crescent'
-    const label=name+' · '+Math.round(100*fraction)+'% lit'
-    lunarPath.setAttribute('d','M0 -40 A40 40 0 0 1 0 40 A'+Math.abs(40*side)+' 40 0 0 '+(side>0?1:0)+' 0 -40Z')
-    lunarPath.setAttribute('transform','rotate('+(-90-(angle-parallacticAngle)*180/Math.PI)+')')
-    get('#moon-glow').style.opacity=.31*fraction
+    const minute=Math.floor(date.getTime()/60000)
+    if(minute===lastMinute)return lunarState
+    lastMinute=minute
+    lunarState=moonAt(date)
+    const {fraction,percent,altitude,rotation,name,waxing}=lunarState
+    const label=name+' · '+percent+'% lit'
+    lunarPath.setAttribute('d',litDisc(fraction))
+    lunarPath.setAttribute('transform','rotate('+rotation+')')
+    get('#moon-glow').style.opacity=.22*fraction
     const lunarFacts={
       'New moon':'The sunlit face points away from us.',
       'First quarter':'Half of the visible face is lit, and the lit part is growing.',
       'Full moon':'The side facing us is almost entirely in sunlight.',
       'Last quarter':'Half of the visible face is lit, and the lit part is shrinking.'
     }
-    const detail=lunarFacts[name]||((fraction>.5?'More':'Less')+' than half is lit. The bright part '+(phase<.5?'grows':'shrinks')+' each night.')
+    const detail=lunarFacts[name]||((fraction>.5?'More':'Less')+' than half is lit. The bright part '+(waxing?'grows':'shrinks')+' each night.')
     const orb=get('#rsm-night')
     orb.dataset.phase=label
     orb.dataset.detail=detail
     orb.setAttribute('aria-label',label)
     get('#lunar').textContent=label+(altitude<0?' · Below the horizon':' · Above the horizon')
-    return {fraction,altitude}
+    return lunarState
   }
   let hazeLevel=0
   function haze(value) {

@@ -28,7 +28,7 @@ h1,p,h2{margin:0}
 .actions{margin-left:auto;gap:10px;font-size:14px;font-weight:550}
 .actions button{border-radius:100px;background:linear-gradient(130deg,#fff3,#ffffff0c),#ffffff0b;border:1px solid #ffffff63;box-shadow:inset 0 1px #ffffff34,0 4px 18px #07183208;backdrop-filter:blur(14px);transition:transform .35s var(--ease),background-color .35s,box-shadow .35s}
 .actions button{padding:0 17px;gap:9px;justify-content:center}
-.actions #config{padding:0;width:44px}
+.actions #config,.actions #rs-sound{padding:0;width:44px;height:44px}
 .actions svg{width:19px;height:19px}
 button .ico,footer .ico{transition:transform .4s var(--ease)}
 #rs-sound[aria-pressed=true]{background:var(--ink);color:var(--sky)}
@@ -55,6 +55,7 @@ button .ico,footer .ico{transition:transform .4s var(--ease)}
 #rs-rain i:before{content:'';display:block;width:16px;height:16px;background:white;border-radius:50%;transition:transform .28s}
 #rs-rain[aria-pressed=true] i{background:#4279d7}
 #rs-rain[aria-pressed=true] i:before{transform:translateX(17px)}
+.moon svg{flex:none}
 .moon{padding-block:10px 18px;border-bottom:1px solid #fff3}
 .aq-title{margin-top:12px}
 #refresh:disabled svg{animation:spin 1s infinite linear}
@@ -72,7 +73,7 @@ body{font-optical-sizing:none;height:100dvh;overflow:hidden;--edge:max(5.5vw,(10
 [data-pane=home]{width:100%;margin-bottom:14dvh;animation:land .8s var(--ease) backwards}
 h1{font-size:clamp(70px,min(8.6vw,14dvh),172px);line-height:1.03;font-weight:650;letter-spacing:-.046em;word-spacing:.035em;margin-left:-.055em}
 .bio p{font-size:clamp(21px,min(2.15vw,4dvh),40px);margin-top:.74em;letter-spacing:-.026em;font-weight:480;line-height:1.22}
-.bio .cityline{font-size:clamp(16px,min(1.33vw,2.3dvh),24px);max-width:min(45vw,30em);line-height:1.45;font-weight:425;letter-spacing:-.009em;text-wrap:pretty;opacity:.94}
+
 .social{margin-top:clamp(21px,3.6dvh,46px);font-size:clamp(18px,1.46vw,25px)}
 .social a{pointer-events:auto;min-height:clamp(49px,6.5dvh,66px);gap:.62em;font-weight:630;letter-spacing:-.035em;transition:transform .3s var(--ease)}
 .contact .letter{width:2em;height:2em;transform:rotate(-9deg);overflow:visible;transition:transform .5s var(--ease)}
@@ -196,7 +197,6 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 @media(max-aspect-ratio:6/5){
  .landscape{width:125%;left:-21%;bottom:10dvh}
 
- .bio .cityline{max-width:26em}
  [data-pane=home]{margin-bottom:19dvh}
 }
 @media(max-aspect-ratio:4/5){
@@ -211,11 +211,10 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 @media(max-width:730px){
  .wrap{width:90%}
  body{--edge:5vw;--head:clamp(72px,10dvh,92px);--base:calc(82px + env(safe-area-inset-bottom));--foot:max(13px,env(safe-area-inset-bottom))}
- .actions{gap:6px;font-size:12px}.actions button{min-width:40px;min-height:40px;padding:0 10px;gap:5px}.actions #config{width:40px}.actions #rs-sound{padding:0}.actions #rs-sound span{display:none}.actions #air .ico{width:15px}.portrait{width:38px;height:38px}.bar{gap:9px}.timebox,.timebox time{font-size:12px}
+ .actions{gap:6px;font-size:12px}.actions button{min-width:40px;min-height:40px;padding:0 10px;gap:5px}.actions #config,.actions #rs-sound{width:40px;height:40px}.actions #air .ico{width:15px}.portrait{width:38px;height:38px}.bar{gap:9px}.timebox,.timebox time{font-size:12px}
  #details{margin:var(--head) 4vw 0 0;padding:15px 20px 21px;max-height:calc(100dvh - var(--head) - 10px)}
  h1{font-size:min(14.4vw,9.7dvh);font-weight:660}
  .bio p{font-size:clamp(18px,5.35vw,24px);margin-top:.86em}
- .bio .cityline{font-size:16px;max-width:22em;text-wrap:pretty}
  .social a{min-height:48px}.social{margin-top:23px}
  footer nav{width:min(100%,510px)}
  nav a{height:51px;padding:0;flex:1;justify-content:center;flex-direction:column;font-size:11px;gap:3px;letter-spacing:0}
@@ -248,7 +247,6 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 }
 @media(max-width:385px){
  .actions #air svg{display:none}.timebox,.timebox time{font-size:11px}.portrait{width:35px;height:35px}.actions button{padding:0 9px;min-width:38px}.actions{gap:4px}
- .bio .cityline{font-size:15px}
  .email-row a .ico,.visit .ico{display:none}.email-row{font-size:13px}
 
 }
@@ -269,7 +267,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .project-switch{margin-bottom:12px;gap:6px}
  .stepper{bottom:17px;right:16px}
  .email-row{margin-block:1.2em}.close{width:34px;height:34px}
- .bio .cityline{font-size:14px}.bio p{margin-top:12px}
+ .bio p{margin-top:12px}
 }
 @media(min-aspect-ratio:17/10){
  [data-pane=home]{margin-bottom:20dvh}
@@ -277,15 +275,14 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 }
 @media(min-aspect-ratio:2/1){
  .landscape{scale:1 .81}
- .bio .cityline{max-width:38vw}
 }
 @media(max-height:560px) and (orientation:landscape){
  body{--head:58px;--base:65px;--foot:8px}
- .top .portrait{width:34px;height:34px}.top button{min-height:36px}
+ .top .portrait{width:34px;height:34px}.top button{min-height:36px}.actions #rs-sound{height:36px}
  .top .timebox,.top .actions{font-size:12px}
  .dock{display:none}footer.wrap{justify-content:center}nav a{height:36px;flex-direction:row;gap:5px;font-size:13px;padding-inline:10px}footer nav{width:auto}
  #views{align-items:center}[data-pane=home]{margin-bottom:9dvh}
- .bio p{font-size:17px;margin-top:9px}.bio .cityline{font-size:13px;max-width:45vw}
+ .bio p{font-size:17px;margin-top:9px}
  h1{font-size:12dvh}.social{margin-top:14px}.social a{min-height:37px;font-size:13px}
  .sheet{width:100%;font-size:14px;padding:13px 22px}
  .sheet h2{font-size:25px}.section-top{margin-bottom:8px}
@@ -313,7 +310,6 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  [data-pane=skills] h2,[data-pane=about] h2{display:none}
  [data-pane=skills] .entry{display:inline-flex;vertical-align:top;width:49%;margin:6px 0;padding-right:8px}
  .sheet[data-pane=contact] .networks{margin:10px 0}.networks a{min-height:32px}
- .bio .cityline{max-width:48vw}
 }
 @media(orientation:landscape) and (max-height:380px){
  .sheet{font-size:13px;padding:9px 16px}
@@ -326,7 +322,6 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .subnav{top:8px}
  .email-row{padding:4px 0}
  [data-pane=home]{margin-bottom:5dvh}
- .bio .cityline{font-size:12px;margin-top:6px;max-width:44vw}
  .bio p{margin-top:5px}.social{margin-top:10px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
