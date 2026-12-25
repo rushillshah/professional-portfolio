@@ -11,10 +11,10 @@
         <radialGradient id="moon-surface" gradientUnits="userSpaceOnUse" cx="9" cy="-4" r="49">
           <stop stop-color="#fffbea"/><stop offset=".72" stop-color="#fff1d6"/><stop offset="1" stop-color="#e3cfad"/>
         </radialGradient>
-        <radialGradient id="earthshine">
-          <stop stop-color="#192539"/><stop offset=".84" stop-color="#25354c"/><stop offset="1" stop-color="#40526b"/>
+        <radialGradient id="earthshine" gradientUnits="userSpaceOnUse" cx="4" cy="0" r="44">
+          <stop stop-color="#2c3c53"/><stop offset=".55" stop-color="#24334a"/><stop offset="1" stop-color="#172338"/>
         </radialGradient>
-        <radialGradient id="lunar-halo">
+        <radialGradient id="lunar-halo" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100">
           <stop offset=".4" stop-color="#fff2cb"/><stop offset=".56" stop-color="#fff2cb" stop-opacity=".42"/><stop offset="1" stop-color="#fff2cb" stop-opacity="0"/>
         </radialGradient>
       <linearGradient id="mist-color" x2="0" y2="1"><stop stop-color="var(--dust)" stop-opacity="0"/><stop offset="1" stop-color="var(--dust)"/></linearGradient>
@@ -34,7 +34,6 @@
             <circle cx="-15" cy="6" r="3.5"/><circle cx="-18" cy="12" r="2.5"/>
             <circle cx="9" cy="19" r="2"/><circle cx="18" cy="12" r="3"/>
           </g>
-          <circle r="39.55" fill="none" stroke="#f6f5ec" stroke-opacity=".38" stroke-width=".9"/>
         </g>
       </g></g>
       <g class="rs-flock" fill="var(--pier)"></g>

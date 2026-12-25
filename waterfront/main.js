@@ -161,7 +161,12 @@ function waterfront(){
     const {fraction,percent,altitude,rotation,name,waxing}=lunarState
     const label=name+' · '+percent+'% lit'
     lunarPath.setAttribute('d',litDisc(fraction))
-    lunarPath.setAttribute('transform','rotate('+rotation+')')
+    const tilt='rotate('+rotation+')'
+    lunarPath.setAttribute('transform',tilt)
+    get('#earthshine').setAttribute('gradientTransform',tilt)
+    // Keep the glow on the illuminated side without shifting the Moon's hover target.
+    const offset=32*(1-fraction)
+    get('#lunar-halo').setAttribute('gradientTransform',tilt+' translate('+offset+' 0) scale('+(1-offset/100)+')')
     get('#moon-glow').style.opacity=.22*fraction
     const lunarFacts={
       'New moon':'The sunlit face points away from us.',
