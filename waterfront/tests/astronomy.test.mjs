@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
-import { moonAt, starVectors, westernSky } from '../astronomy.js'
+import { litDisc, moonAt, starVectors, westernSky } from '../astronomy.js'
 
 // NASA JPL Horizons observer ephemerides, geodetic 72.82 E, 19.04 N, 0 km.
 // Percent illuminated, airless elevation and limb direction from Sun/Moon azimuth and elevation.
@@ -34,4 +34,22 @@ test('Only stars above the western horizon enter the scene',()=>{
   // Sirius rises in the east, then moves into the western half of Mumbai's sky.
   assert.equal(evening.some(p=>p.star===stars[0]),false)
   assert.equal(morning.some(p=>p.star===stars[0]),true)
+})
+
+test('The shadow near quarter bows inside the rim without changing the illuminated area',()=>{
+  for(const fraction of [.01,.25,.473,.527,.75,.99]){
+    const [start,rim,shadow]=litDisc(fraction).slice(1,-1).split('A')
+    const [x,top]=start.trim().split(' ').map(Number)
+    const [r,,,large,,bottomX,bottom]=rim.trim().split(' ').map(Number)
+    const [rx,ry,,,sweep]=shadow.split(' ').map(Number)
+    assert.ok(Math.abs(Math.hypot(x,top)-r)<1e-8)
+    assert.equal(bottomX,x)
+    assert.equal(bottom,-top)
+    assert.equal(large,Number(x<0))
+    assert.equal(ry,bottom)
+    if(Math.abs(fraction-.5)<.03)assert.ok(rx>5)
+    const segment=r*r*Math.acos(x/r)-x*bottom
+    const area=segment+(sweep?1:-1)*Math.PI*rx*ry/2
+    assert.ok(Math.abs(area/(Math.PI*r*r)-fraction)<1e-8)
+  }
 })

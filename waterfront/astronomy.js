@@ -31,9 +31,16 @@ export function moonAt(date) {
 }
 
 export function litDisc(fraction) {
-  const width = 40*(2*fraction-1)
-  const boundary = Math.abs(width)<.0001 ? 'L0 -40' : 'A'+Math.abs(width)+' 40 0 0 '+(width>0?1:0)+' 0 -40'
-  return 'M0 -40 A40 40 0 0 1 0 40 '+boundary+'Z'
+  const r=40,phase=2*fraction-1
+  // Near quarter, bow the shadow a little more so the curve reads on small screens.
+  // Move both tips along the rim and solve for the ellipse that preserves the lit area.
+  const x=r*.11*Math.tanh(phase/.048)*Math.exp(-phase*phase/.09)*(1-phase*phase)
+  const y=Math.sqrt(r*r-x*x)
+  const segment=r*r*Math.acos(x/r)-x*y
+  const width=2*(fraction*Math.PI*r*r-segment)/(Math.PI*y)
+  const tip=x+' '+(-y)
+  const boundary=Math.abs(width)<.0001?'L'+tip:'A'+Math.abs(width)+' '+y+' 0 0 '+(width>0?1:0)+' '+tip
+  return 'M'+tip+' A40 40 0 '+(x<0?1:0)+' 1 '+x+' '+y+' '+boundary+'Z'
 }
 
 // J2000 equatorial unit vectors, sorted by apparent visual magnitude.
