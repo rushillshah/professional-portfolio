@@ -24,6 +24,14 @@ export const cityFacts={
   }
 }
 
+// Illustrative cars on the bridge at each hour in Mumbai, starting at midnight.
+const hourlyCars=[4,3,2,2,2,4,8,14,20,24,22,17,14,14,13,14,16,20,24,24,19,14,9,6]
+export function trafficCount(minutes){
+  const hour=Math.floor(minutes/60)
+  const start=hourlyCars[hour],end=hourlyCars[(hour+1)%24]
+  return Math.round(start+(end-start)*(minutes%60)/60)
+}
+
 const trips=[
   'Mumbai averaged 28 min 51 sec for 10 km, 63% longer than in free-flow traffic.',
   'In Mumbai’s evening rush, 10 km took 35 min 30 sec on average, over twice the free-flow time.',

@@ -36,27 +36,30 @@ button .ico,footer .ico{transition:transform .4s var(--ease)}
 #rs-sound[aria-pressed=true]{background:var(--ink);color:var(--sky)}
 #rs-alert:not(:empty){position:absolute;right:7%;margin-top:10px}
 .actions button{position:relative;overflow:hidden}
-#details{position:fixed;inset:0 0 auto auto;margin:clamp(76px,11vh,120px) max(5.5vw,12px) 0 0;color:#f7f8fc;background:linear-gradient(130deg,#283549c9,#131c2ac7);backdrop-filter:blur(34px) saturate(155%);border:1px solid #ffffff50;border-radius:26px;width:min(382px,92vw);max-height:calc(100dvh - 115px);padding:18px 24px 24px;box-shadow:0 20px 70px #07112c37;font-size:15px;--fg:#fff;--paper:#1b2b42}
+#details{position:fixed;inset:0 0 auto auto;margin:clamp(76px,11vh,120px) max(5.5vw,12px) 0 0;color:#f7f8fc;background:linear-gradient(130deg,#283549c9,#131c2ac7);backdrop-filter:blur(34px) saturate(155%);border:1px solid #ffffff50;border-radius:26px;width:min(346px,92vw);max-height:calc(100dvh - 115px);padding:12px 20px;box-shadow:0 20px 70px #07112c37;font-size:15px;--fg:#fff;--paper:#1b2b42}
 #details:popover-open{animation:land .28s var(--ease)}
 #details::backdrop{background:#04091f0a}
 #details .split,.aq-title{justify-content:space-between}
-#details h2{font-size:22px;letter-spacing:-.045em}
-#details .split:first-child{margin-bottom:12px}
+#details h2{font-size:19px;letter-spacing:-.04em;margin-right:auto}
+#details .split:first-child{gap:6px;margin:0 -8px 6px 0}
 #details button{min-width:36px;justify-content:center;display:flex;align-items:center}
-#details .moon,.aq-title b,.phase{gap:10px}
+.aq-title b,.phase{gap:8px}
 #details small{display:block;margin-top:10px;line-height:1.45;color:#e1e6ef}
 #details a{text-decoration:underline;text-underline-offset:.14em}
-#details p{margin-top:5px}
-.phase,.moon{font-size:14px}
+.phase{font-size:14px}
 .at-time{opacity:.82;font-variant-numeric:tabular-nums}
 .rs-now{padding:0 12px;min-height:32px;border-radius:24px;box-shadow:inset 0 0 0 1px #ffffff60;gap:7px;font-size:13px}
 .rs-now i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .rs-now[aria-pressed=true] i{background:#99eec3}
-.weather{display:flex;gap:8px;margin:4px 0 9px}
+.weather{display:flex;gap:8px;margin:-5px 0 10px}
 .weather button{position:relative;flex:1;font-size:14px;font-weight:550;min-height:38px}
 .moon svg{flex:none}
-.moon{padding-block:10px 18px;border-bottom:1px solid #fff3}
-.aq-title{margin-top:12px}
+.moon,.conditions{display:flex;align-items:center;gap:8px;font-size:13px;min-height:26px}
+#weather-icon{width:20px;display:grid;place-items:center}
+#weather-icon:empty{display:none}
+.aq-title{margin:10px -8px 0 0;padding:10px 8px 10px 0;border-top:1px solid #fff3}
+#air-score,#pm-summary{color:#ffe0ad}
+#details #air-reading{margin-top:2px;font-size:12px}
 #refresh:disabled svg{animation:spin 1s infinite linear}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hotspot{pointer-events:visiblePainted;cursor:help;outline:none}
@@ -66,15 +69,17 @@ button .ico,footer .ico{transition:transform .4s var(--ease)}
 #cars[aria-describedby] .car-halo,#cars[aria-describedby] .body{opacity:1}
 #cars[aria-describedby] .body>path:first-child{stroke:#fff0bf;stroke-width:1.1}
 #scene-tip small{display:block;margin-top:9px;color:#ffda9e;font-size:12px;line-height:1.35}
-.particles{margin-top:14px;padding:12px 0;border-block:1px solid #ffffff30}
-#details #particle-note{margin-top:0;font-weight:600;color:#fff}
+#details details{border-top:1px solid #fff3}
+#details details[open]{padding-bottom:12px}
+#details summary{font-weight:550;font-size:14px;cursor:pointer;padding:9px 0}
+#pm-summary{float:right;font-size:13px}
+#details #particle-note{margin-top:0}
 #particle-scores{display:grid;grid-template-columns:1fr 1fr;margin:11px 0 0}
 #particle-scores>div+div{padding-left:14px;border-left:1px solid #fff3}
 #particle-scores dt,#particle-scores span{font-size:13px;line-height:1.25}
 #particle-scores dd{margin:0}
 #particle-scores b{display:block;font-size:26px;line-height:1.25;letter-spacing:-.04em;color:#ffe0ad}
 #particle-scores span{display:block}
-.particles summary,.city-sources summary{font-weight:550;font-size:14px;margin-top:12px;cursor:pointer}
 #scene-tip{position:fixed;z-index:9;pointer-events:none;width:max-content;max-width:min(278px,calc(100% - 24px));padding:14px 18px;background:#0c1b30d9;border:1px solid #fff4;box-shadow:0 16px 50px #11203622;backdrop-filter:blur(18px);border-radius:18px;color:#fff;animation:land .23s var(--ease)}
 #scene-tip b{font-size:16px}#scene-tip span{display:block;font-size:14px;margin-top:4px;color:#edf1fa}
 
@@ -85,7 +90,6 @@ body{font-optical-sizing:none;height:100dvh;overflow:hidden;--edge:max(5.5vw,(10
 #views{position:fixed;z-index:2;left:var(--edge);top:var(--head);bottom:var(--base);right:var(--edge);display:flex;align-items:center;pointer-events:none}
 [data-pane=home]{width:100%;margin-bottom:14dvh;animation:land .8s var(--ease) backwards}
 h1{font-size:clamp(70px,min(8.6vw,14dvh),172px);line-height:1.03;font-weight:650;letter-spacing:-.046em;word-spacing:.035em;margin-left:-.055em}
-#details #weather-reading{margin:0 0 5px;color:#fff;text-wrap:pretty}
 .bio p{font-size:clamp(21px,min(2.15vw,4dvh),40px);margin-top:.74em;letter-spacing:-.026em;font-weight:480;line-height:1.22}
 
 .social{margin-top:clamp(21px,3.6dvh,46px);font-size:clamp(18px,1.46vw,25px)}
@@ -234,7 +238,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .wrap{width:90%}
  body{--edge:5vw;--head:clamp(72px,10dvh,92px);--base:calc(82px + env(safe-area-inset-bottom));--foot:max(13px,env(safe-area-inset-bottom))}
  .actions{gap:6px;font-size:12px}.actions button{min-width:40px;min-height:40px;padding:0 10px;gap:5px}.actions #config,.actions #rs-sound{width:40px;height:40px}.actions :is(#air,#weather-badge) .ico{width:16px;height:16px}.portrait{width:38px;height:38px}.bar{gap:9px}.timebox,.timebox time{font-size:12px}
- #details{margin:var(--head) 4vw 0 0;padding:15px 20px 21px;max-height:calc(100dvh - var(--head) - 10px)}
+ #details{margin:var(--head) 4vw 0 0;padding:10px 16px;max-height:calc(100dvh - var(--head) - 10px)}
  h1{font-size:min(13.55vw,9.7dvh);font-weight:660}
  .bio p{font-size:clamp(18px,5.35vw,24px);margin-top:.86em}
  .social a{min-height:48px}.social{margin-top:23px}

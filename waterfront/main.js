@@ -1,5 +1,5 @@
 import { mumbaiMedian } from './air.js'
-import { carFact, cityFacts, hazeFact } from './mumbai.js'
+import { carFact, cityFacts, hazeFact, trafficCount } from './mumbai.js'
 import { seaBirds } from './flight.js'
 import { createMonsoon, conditions, weatherLifetime } from './monsoon.js'
 import { shoreline } from './shoreline.js'
@@ -146,8 +146,9 @@ function waterfront(){
     drawStars(instant,clamp((-distance-10)/56),hazeLevel,lunar.fraction*clamp(Math.sin(lunar.altitude)*1.6),.35*cloudAmount+.65*weather)
     get('.rs-flock').style.opacity=(1-weather)*day
     get('#rsm-lamps').style.opacity=1-day
-    get('#cars').style.setProperty('--lamps',1-day)
-    get('#cars').style.setProperty('--body',.45+day*.55)
+    setTraffic(trafficCount(t))
+    cars.style.setProperty('--lamps',1-day)
+    cars.style.setProperty('--body',.45+day*.55)
     get('#rsm-windows').style.opacity=Math.max(1-day,weather*.3)*.82
     monsoon(cloudAmount,weather,day)
     const clock=(Math.floor(t/60)%12||12)+':'+String(t%60).padStart(2,'0')+(t>=720?' PM':' AM')+' IST'
@@ -188,7 +189,7 @@ function waterfront(){
     orb.dataset.phase=label
     orb.dataset.detail=detail
     orb.setAttribute('aria-label',label)
-    get('#lunar').textContent=label+(altitude<0?' · Below the horizon':' · Above the horizon')
+    get('#lunar').textContent=label+(altitude<0?' · Below horizon':'')
     return lunarState
   }
   let hazeLevel=0
@@ -202,12 +203,11 @@ function waterfront(){
     get('#mist').style.opacity=.62*hazeLevel
   }
   const airButton=get('#air span'),cityAir=get('#city-air'), status=get('#air-reading'),refresh=get('#refresh')
-  const prettyTime=t=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true}).format(t)
+  const prettyTime=t=>new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true}).format(t).toUpperCase()
   function showComparison(pm){
     get('#particle-scores').hidden=!pm
-    get('#particle-note').textContent=pm
-      ? 'PM₂.₅ only · Median of '+pm.count+' stations'
-      : 'A current PM₂.₅ comparison is unavailable.'
+    get('#pm-summary').textContent=pm?'India '+pm.indian+' · US ≈'+pm.american:'Unavailable'
+    get('#particle-note').textContent=pm?'Daily scores · '+pm.count+' stations':'No recent PM₂.₅ data.'
     if(!pm)return
     get('#pm-india').textContent=pm.indian
     get('#pm-us').textContent='≈'+pm.american
@@ -223,10 +223,12 @@ function waterfront(){
       const reading=mumbaiMedian((await res.json()).data,Date.now())
       const {value,stamp,count}=reading
       cityAir.textContent=airButton.textContent='AQI '+value
-      status.textContent='Median '+value+' · '+count+' stations · '+prettyTime(stamp)+' IST'
+      get('#air-score').textContent=value
+      status.textContent='Indian scale · '+count+' stations · '+prettyTime(stamp)+' IST'
       haze(reading)
     }catch{
-      status.textContent='No recent Mumbai reading available. Haze is off.'
+      get('#air-score').textContent='—'
+      status.textContent='No recent readings'
       cityAir.textContent=airButton.textContent='AQI —'
       haze(null)
     }finally{refresh.disabled=false;paint()}
@@ -279,6 +281,8 @@ function waterfront(){
   function displayWeather(report){
     localWeather=report
     badge.hidden=report?.temperature==null
+    get('#clouds').hidden=!report
+    get('#weather-icon').replaceChildren()
     if(report){
       const {temperature,icon,label,stamp,layers}=report
       const degrees=temperature===null?'':' · '+temperature+'°C'
@@ -288,8 +292,10 @@ function waterfront(){
       badge.querySelector('span').textContent=temperature===null?'':temperature+'°C'
       badge.title='Mumbai · '+summary
       badge.setAttribute('aria-label','Mumbai forecast, '+summary+'. Open scene settings')
-      reading.textContent='Mumbai forecast · '+summary+'. Clouds · '+layers+'.'
-    }else reading.textContent='Mumbai forecast unavailable. You can still preview the weather.'
+      get('#weather-icon').append(badge.querySelector('svg').cloneNode(true))
+      reading.textContent=summary
+      get('#clouds').textContent='Cloud cover · '+layers
+    }else reading.textContent='Weather unavailable'
     if(prefs.forecast===null)transitionWeather()
     else paint()
   }
@@ -364,8 +370,9 @@ function waterfront(){
     const colors=['#bd4330','#325b7c','#e8e6da','#efac45','#4f786b','#374465','#bfcbc9','#b75b4e']
     const fleet=[]
     for(const direction of [-1,1]){
-      const offsets=direction===1?[7,88,122,215,350,415,496,572,631,754,872,907,987]:
-        [44,159,238,289,404,529,669,712,795,820,960]
+      // Add cars in gaps across the bridge, keeping both directions active at night.
+      const offsets=direction===1?[754,215,496,987,88,631,350,872,572,7,415,907,122]:
+        [404,960,159,669,289,795,529,44,712,238,820]
       offsets.forEach((x,i)=>{
         const el=make('g',{}),body=make('g',{class:'body'}),beam=make('g',{class:'beam'})
         const tint=colors[(i*3+direction+1)%colors.length]
@@ -377,10 +384,11 @@ function waterfront(){
         beam.append(make('circle',{cx:8,cy:-2.6,r:1.3,fill:'#fff9c6'}))
         beam.append(make('circle',{cx:-8,cy:-2.5,r:1.1,fill:'#fc573b'}))
         const halo=make('ellipse',{class:'car-halo',cx:0,cy:-4,rx:13,ry:8,fill:'url(#traffic-light)'})
-        el.append(halo,body,beam);get('#cars').append(el)
-        fleet.push({x,el,direction,scale:(direction<0?.72:.95)*(i%3===0?1.14:1)})
+        el.append(halo,body,beam);cars.append(el)
+        fleet.push({x,el,direction,order:i,scale:(direction<0?.72:.95)*(i%3===0?1.14:1)})
       })
     }
+    fleet.sort((a,b)=>a.order-b.order)
     const fly=seaBirds(get('.rs-flock'),make)
     const waves=seaSurface()
     let last=-1000,start=performance.now()
@@ -401,6 +409,12 @@ function waterfront(){
     reduce.addEventListener('change',visible)
     document.addEventListener('visibilitychange',visible)
     visible()
+    let active=0
+    return count=>{
+      if(count===active)return
+      fleet.forEach(({el},i)=>el.style.opacity=i<count?1:0)
+      active=count
+    }
   }
 
   // Details
@@ -643,7 +657,8 @@ function waterfront(){
     document.fonts.ready.then(moveIndicator)
   }
 
-  startMotion();startNavigation();paint();startAudio();air();refreshWeather()
+  const setTraffic=startMotion()
+  startNavigation();paint();startAudio();air();refreshWeather()
   setInterval(()=>{
     if(localWeather&&Date.now()-localWeather.stamp>=weatherLifetime)displayWeather(null)
     else if(prefs.time===null)paint()

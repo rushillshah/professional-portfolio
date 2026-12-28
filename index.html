@@ -82,44 +82,43 @@
  <div id="rs-alert" role="status"></div>
 </header>
 <aside id="details" popover aria-label="Scene settings">
-  <div class="split"><h2>Scene settings</h2><button aria-label="Close settings" popovertarget="details" popovertargetaction="hide">{{X}}</button></div>
   <div class="split">
-    <div class="phase">{{Sunset}}<span class="rs-scene-label"></span><span class="at-time"></span></div>
+    <h2>Scene settings</h2>
     <button class="rs-now" aria-pressed="true" aria-label="Live Mumbai time and weather"><i></i>Live</button>
+    <button aria-label="Close settings" popovertarget="details" popovertargetaction="hide">{{X}}</button>
   </div>
+  <div class="split phase"><span class="rs-scene-label"></span><span class="at-time"></span></div>
   <div class="slider"><input type="range" min="0" max="1439" step="1" aria-label="Preview Mumbai time"></div>
   <div class="weather" role="group" aria-label="Preview Mumbai weather">
     <button data-weather="clear" aria-pressed="true">Clear</button>
     <button data-weather="cloudy" aria-pressed="false">Cloudy</button>
     <button data-weather="rain" id="rs-rain" aria-pressed="false">Rain</button>
   </div>
-  <small id="weather-reading" role="status">Checking the Mumbai forecast…</small>
-  <div class="moon"><svg width="28" height="28" viewBox="-43 -43 86 86" aria-hidden="true"><use href="#lunar-face"/></svg><span id="lunar"></span></div>
-  <div class="aq-title"><b>{{Wind}}Mumbai · Indian AQI</b><button id="refresh" aria-label="Refresh Mumbai air quality">{{RotateCw}}</button></div>
-  <p id="air-reading" aria-live="polite">Checking Mumbai stations…</p>
-  <section class="particles" aria-label="India and US daily PM2.5 comparison">
-    <small id="particle-note">Checking fine particle readings…</small>
+  <div class="conditions" role="status"><span id="weather-icon" aria-hidden="true"></span><span id="weather-reading">Checking weather…</span></div>
+  <div class="moon"><svg width="20" height="20" viewBox="-43 -43 86 86" aria-hidden="true"><use href="#lunar-face"/></svg><span id="lunar"></span></div>
+  <div class="aq-title">
+    <div aria-live="polite"><b>{{Wind}}Mumbai AQI <span id="air-score"></span></b><small id="air-reading">Checking stations…</small></div>
+    <button id="refresh" aria-label="Refresh Mumbai air quality">{{RotateCw}}</button>
+  </div>
+  <details class="particles">
+    <summary>PM₂.₅ <span id="pm-summary"></span></summary>
+    <small id="particle-note">Checking stations…</small>
     <dl id="particle-scores" hidden>
       <div><dt>India</dt><dd><b id="pm-india"></b><span id="pm-india-label"></span></dd></div>
       <div><dt>US estimate</dt><dd><b id="pm-us"></b><span id="pm-us-label"></span></dd></div>
     </dl>
-    <small>Take a day with an average of 60 µg/m³ of PM₂.₅. India calls it “Satisfactory” and the US calls it “Unhealthy”. That’s four times the <a href="https://www.who.int/teams/environment-climate-change-and-health/air-quality-and-health/health-impacts/types-of-pollutants" target="_blank" rel="noopener">WHO daily guideline</a>.</small>
-    <details>
-      <summary>Why the scores differ</summary>
-      <small>India calls daily PM₂.₅ up to 30 µg/m³ “Good”. The US cutoff is 9 µg/m³. A more reassuring label doesn’t make the air safer.</small>
-      <small>The overall Indian AQI is the median of station scores. Each station uses its highest pollutant score.</small>
-      <small>For a fair comparison, we use only stations reporting PM₂.₅. We estimate the 24-hour particle concentration from each <a href="https://cpcb.nic.in/displaypdf.php?id=bmF0aW9uYWwtYWlyLXF1YWxpdHktaW5kZXgvQWJvdXRfQVFJLnBkZg%3D%3D" target="_blank" rel="noopener">Indian score</a> and apply the <a href="https://aqs.epa.gov/aqsweb/documents/codetables/aqi_breakpoints.html" target="_blank" rel="noopener">US EPA daily scale</a>. The two figures are medians. Rounding in the feed makes the US figure approximate.</small>
-      <small>These are daily-scale estimates. <a href="https://smoke.airnow.gov/aqi/aqi-basics/using-air-quality-index/" target="_blank" rel="noopener">AirNow’s live NowCast</a> uses a different time window.</small>
-    </details>
-  </section>
-  <small>Air quality from CPCB’s monitoring stations via <a href="https://www.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69" target="_blank" rel="noopener">data.gov.in</a> and <a href="https://api.dharun.dev/docs/air-quality" target="_blank" rel="noopener">India API</a> under the Government Open Data License – India. Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Moon by <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener noreferrer">Astronomy Engine</a>. Western sky from the <a href="https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html" target="_blank" rel="noopener noreferrer">Yale Bright Star Catalog</a>.</small>
+    <small>A daily average of 60 µg/m³ rates “Satisfactory” in India and “Unhealthy” in the US. That’s four times the <a href="https://www.who.int/teams/environment-climate-change-and-health/air-quality-and-health/health-impacts/types-of-pollutants" target="_blank" rel="noopener">WHO daily guideline</a>.</small>
+    <small>Mumbai AQI uses each station’s highest pollutant score. For PM₂.₅ alone, we estimate daily concentrations from each <a href="https://cpcb.nic.in/displaypdf.php?id=bmF0aW9uYWwtYWlyLXF1YWxpdHktaW5kZXgvQWJvdXRfQVFJLnBkZg%3D%3D" target="_blank" rel="noopener">Indian score</a> and apply the <a href="https://aqs.epa.gov/aqsweb/documents/codetables/aqi_breakpoints.html" target="_blank" rel="noopener">US EPA daily scale</a>. All scores are station medians. <a href="https://smoke.airnow.gov/aqi/aqi-basics/using-air-quality-index/" target="_blank" rel="noopener">AirNow</a> uses a different time window.</small>
+  </details>
   <details class="city-sources">
-    <summary>Mumbai data sources</summary>
+    <summary>Sources</summary>
+    <small id="clouds" hidden></small>
+    <small>Air quality from CPCB’s monitoring stations via <a href="https://www.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69" target="_blank" rel="noopener">data.gov.in</a> and <a href="https://api.dharun.dev/docs/air-quality" target="_blank" rel="noopener">India API</a> under the Government Open Data License – India. Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Moon by <a href="https://github.com/cosinekitty/astronomy" target="_blank" rel="noopener noreferrer">Astronomy Engine</a>. Western sky from the <a href="https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html" target="_blank" rel="noopener noreferrer">Yale Bright Star Catalog</a>.</small>
     <small>Sea Link cement · <a href="https://indianexpress.com/article/india/india-others/bandraworli-sea-link-weighs-equal-to-50k-african-elephants/" target="_blank" rel="noopener">The Indian Express</a> reported 90,000 tonnes in 2009. <a href="https://www.ultratechcement.com/for-infrastructure/iconic-projects/bandra-worli-sea-link" target="_blank" rel="noopener">UltraTech</a> lists 100,000. Multiplying both by <a href="https://www.oecd.org/content/dam/oecd/en/publications/reports/2013/02/low-carbon-technology-for-the-indian-cement-industry_g1g2ddfd/9789264197008-en.pdf#page=5" target="_blank" rel="noopener">India’s 2010 industry average</a> of 0.719 tonnes of CO₂ per tonne of cement gives a rough estimate. The actual cement mix and plant emissions may differ.</small>
     <small>Haze · The scene uses <a href="https://cpcb.nic.in/displaypdf.php?id=bmF0aW9uYWwtYWlyLXF1YWxpdHktaW5kZXgvQWJvdXRfQVFJLnBkZg%3D%3D" target="_blank" rel="noopener">Indian AQI categories</a> to illustrate <a href="https://www.epa.gov/visibility/basic-information-about-visibility" target="_blank" rel="noopener">how particles affect visibility</a>. Humidity also affects the view.</small>
     <small>Water samples and construction orders · <a href="https://www.mcgm.gov.in/irj/go/km/docs/documents/MCGM%20Department%20List/Environment/Docs/BMC%20ENGLISH%20ESR%202025-26.pdf#page=58" target="_blank" rel="noopener">BMC Environment Status Report 2025–26</a>, pages 56 and 97.</small>
     <small>Building emissions · <a href="https://www.mcgm.gov.in/irj/go/km/docs/documents/Environment/Climate/MCAP%20Summary%20for%20Policymakers.pdf#page=6" target="_blank" rel="noopener">Mumbai Climate Action Plan</a>, 2019 inventory.</small>
-    <small>Citywide travel times · <a href="https://www.tomtom.com/traffic-index/city/mumbai/" target="_blank" rel="noopener">TomTom Traffic Index 2025</a>. Congestion measures extra travel time compared with free-flow traffic. Car examples assume 10–15 km/L and <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle" target="_blank" rel="noopener">2.35 kg of tailpipe CO₂ per litre of petrol</a>. Actual emissions vary by fuel, car and driving conditions.</small>
+    <small>Citywide travel times · <a href="https://www.tomtom.com/traffic-index/city/mumbai/" target="_blank" rel="noopener">TomTom Traffic Index 2025</a>. Car counts are illustrative and vary with Mumbai time. Car examples assume 10–15 km/L and <a href="https://www.epa.gov/greenvehicles/greenhouse-gas-emissions-typical-passenger-vehicle" target="_blank" rel="noopener">2.35 kg of tailpipe CO₂ per litre of petrol</a>. Actual emissions vary by fuel, car and driving conditions.</small>
   </details>
 </aside>
 <main id="views">

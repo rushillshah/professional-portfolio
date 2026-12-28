@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { seaBirds } from '../flight.js'
-import { carFact, hazeFact } from '../mumbai.js'
+import { carFact, hazeFact, trafficCount } from '../mumbai.js'
 
 test('Flocks travel in opposite directions, glide between strokes and leave the bay',()=>{
   const birds=[]
@@ -36,4 +36,18 @@ test('Haze explains the Indian AQI bands and the time in Mumbai',()=>{
     assert.match(fact.source,/17 stations.*26 Dec.*12:00.*IST/)
   }
   assert.match(hazeFact(null).source,/No recent AQI/)
+})
+
+test('Mumbai traffic thins overnight and builds for both commutes',()=>{
+  assert.equal(trafficCount(0),4)
+  assert.equal(trafficCount(111),2)
+  assert.equal(trafficCount(7*60+30),17)
+  assert.equal(trafficCount(9*60),24)
+  assert.equal(trafficCount(12*60),14)
+  assert.equal(trafficCount(18*60),24)
+  for(let minute=0;minute<1440;minute++){
+    const count=trafficCount(minute)
+    assert.ok(Number.isInteger(count)&&count>=2&&count<=24)
+    assert.ok(Math.abs(count-trafficCount((minute+1)%1440))<=1)
+  }
 })
