@@ -173,13 +173,13 @@ export function conditions(current,now=Date.now()){
   const density=layered?Math.min(total,low+.62*mid+.18*high):total
   const highOnly=layered&&high>=25&&low<10&&mid<10
   let label,icon
-  if(code>=95){label='Thunderstorms';icon='⛈️'}
-  else if(wet){label=code>=51&&code<=57?'Drizzle':'Rain';icon='🌧️'}
-  else if(code===45||code===48){label='Fog';icon='🌫️'}
-  else if(highOnly){label='High clouds';icon=day?'🌤️':'☁️'}
-  else if(total>=80){label='Overcast';icon='☁️'}
-  else if(total>=25){label='Partly cloudy';icon=day?'⛅':'☁️'}
-  else{label=total?'Mostly clear':'Clear';icon=day?'☀️':'✨'}
+  if(code>=95){label='Thunderstorms';icon='CloudLightning'}
+  else if(wet){label=code>=51&&code<=57?'Drizzle':'Rain';icon='CloudRain'}
+  else if(code===45||code===48){label='Fog';icon='CloudFog'}
+  else if(highOnly){label='High clouds';icon=day?'CloudSun':'CloudMoon'}
+  else if(total>=80){label='Overcast';icon='Cloud'}
+  else if(total>=25){label='Partly cloudy';icon=day?'CloudSun':'CloudMoon'}
+  else{label=total?'Mostly clear':'Clear';icon=day?'Sun':'Moon'}
   return {stamp,label,icon,temperature:Number.isFinite(temp)?Math.round(temp):null,
     mode:wet?'rain':total>=25?'cloudy':'clear',density:wet?1:density/100,
     layers:layered?low+'% low, '+mid+'% middle, '+high+'% high':total+'% cloud cover'}

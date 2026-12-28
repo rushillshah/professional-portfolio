@@ -30,7 +30,7 @@ test('High clouds look thinner than low clouds with identical total cover',()=>{
   const high=conditions(report,now)
   assert.equal(high.label,'High clouds')
   assert.equal(high.temperature,24)
-  assert.equal(high.icon,'☁️')
+  assert.equal(high.icon,'CloudMoon')
   assert.ok(high.density>0&&high.density<.25)
   const low=conditions({...report,cloud_cover_low:100,cloud_cover_high:0},now)
   assert.equal(low.label,'Overcast')
@@ -43,7 +43,16 @@ test('A partial forecast preserves real degrees and does not invent missing data
   assert.equal(conditions(partly,now).label,'Partly cloudy')
   assert.equal(conditions(partly,now).temperature,null)
   assert.equal(conditions({...partly,temperature_2m:0},now).temperature,0)
-  assert.equal(conditions({...partly,weather_code:95},now).icon,'⛈️')
+  assert.equal(conditions({...partly,weather_code:95},now).icon,'CloudLightning')
   assert.equal(conditions({...partly,weather_code:null},now),null)
   assert.equal(conditions(partly,now+45*60000),null)
+})
+
+test('Forecast icons reflect daylight, cloud cover and precipitation',()=>{
+  for(const [weather_code,cloud_cover,is_day,icon] of [
+    [0,0,1,'Sun'],[0,0,0,'Moon'],[2,50,1,'CloudSun'],[2,50,0,'CloudMoon'],
+    [3,90,1,'Cloud'],[45,90,1,'CloudFog'],[61,90,0,'CloudRain'],[95,90,1,'CloudLightning']
+  ]){
+    assert.equal(conditions({...sample,weather_code,cloud_cover,is_day},now).icon,icon)
+  }
 })

@@ -3,6 +3,7 @@ import { carFact, cityFacts, hazeFact } from './mumbai.js'
 import { seaBirds } from './flight.js'
 import { createMonsoon, conditions, weatherLifetime } from './monsoon.js'
 import { shoreline } from './shoreline.js'
+import { Sun, Moon, Cloud, CloudSun, CloudMoon, CloudRain, CloudFog, CloudLightning } from './icons.json'
 import SunCalc from 'suncalc'
 import { litDisc, moonAt } from './astronomy.js'
 import { starField } from './starlight.js'
@@ -273,6 +274,7 @@ function waterfront(){
     prefs.forecast=target
     transitionWeather()
   }
+  const weatherIcons={Sun,Moon,Cloud,CloudSun,CloudMoon,CloudRain,CloudFog,CloudLightning}
   const badge=get('#weather-badge'),reading=get('#weather-reading')
   function displayWeather(report){
     localWeather=report
@@ -281,8 +283,9 @@ function waterfront(){
       const {temperature,icon,label,stamp,layers}=report
       const degrees=temperature===null?'':' · '+temperature+'°C'
       const summary=label+degrees+' · '+prettyTime(stamp)+' IST'
-      badge.querySelector('span').textContent=icon
-      badge.querySelector('b').textContent=temperature===null?'':temperature+'°C'
+      badge.querySelector('svg')?.remove()
+      badge.insertAdjacentHTML('afterbegin',weatherIcons[icon])
+      badge.querySelector('span').textContent=temperature===null?'':temperature+'°C'
       badge.title='Mumbai · '+summary
       badge.setAttribute('aria-label','Mumbai forecast, '+summary+'. Open scene settings')
       reading.textContent='Mumbai forecast · '+summary+'. Clouds · '+layers+'.'
