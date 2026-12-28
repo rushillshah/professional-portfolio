@@ -13,6 +13,7 @@ export const pages={
   '/about/passions':['Mumbai, air quality and walkability · Rushill Shah','Why I care about clean air, walkable streets and public transport in Mumbai, plus a few things I do outside work.'],
   '/skills':['Product discovery · Rushill Shah','The questions I ask when a customer requests a sales dashboard, from finding the approval bottleneck to measuring a change.'],
   '/skills/engineering':['Software engineering and systems architecture · Rushill Shah','My work with business systems, web apps, AI search, PostgreSQL, Elixir, TypeScript and browser testing.'],
+  '/writing/mumbai':['why i built a little bit of mumbai into my website · Rushill Shah','Why I drew the Bandra–Worli Sea Link on my homepage, how Mumbai’s air quality changes the view, and what I miss about growing up here.'],
   '/contact':['Contact Rushill Shah · Mumbai','Get in touch with Rushill Shah, co-founder of Crucibl in Mumbai, by email, LinkedIn or GitHub.']
 }
 export function route(pathname,hash=''){
@@ -65,7 +66,8 @@ export function structuredData(path){
     primaryImageOfPage:{'@type':'ImageObject',contentUrl:person.image,url:person.image,
       width:512,height:512,caption:'Rushill Shah in front of the London Eye'}}
   const author={'@type':'Person','@id':person['@id'],name:person.name,url:person.url}
-  if(pageType(path)==='article')return {...base,'@type':'BlogPosting',headline:name.split(' · ')[0],author}
+  if(pageType(path)==='article')return {...base,'@type':'BlogPosting',headline:name.split(' · ')[0],author,
+    datePublished:'2026-12-29',mainEntityOfPage:base.url,inLanguage:'en-IN'}
   const type=path==='/contact'?'ContactPage':['/work','/writing'].includes(path)?'CollectionPage':'WebPage'
   return {...base,'@type':type,author}
 }

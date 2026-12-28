@@ -524,3 +524,14 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 [data-project] .visit{width:fit-content;max-width:calc(100% - 140px);line-height:1.25}
 @media(max-width:480px){[data-project] .visit{max-width:calc(100% - 92px)}}
 @media(max-width:385px){.reading-list small{display:block;width:100%}}
+
+.sheet.essay{width:min(100%,720px);background:linear-gradient(140deg,#1c314bea,#0b192bf2);font-size:clamp(16px,1.25vw,19px);line-height:1.62}
+.essay :is(h1,h2){font-size:clamp(28px,3.3vw,46px);text-wrap:balance;letter-spacing:-.035em}
+.essay .byline{margin:1em 0 1.5em;font-size:.8em;color:#ffe0ad}
+.essay article p{line-height:inherit;margin-top:1em}
+.essay:focus-visible{outline:2px solid #ffe0ad;outline-offset:3px}
+@media(max-width:940px){.dock{display:none}footer.wrap{justify-content:center}}
+@media(max-width:365px){footer nav{gap:0;padding-inline:0}nav a{font-size:10px}}
+@media(max-height:560px) and (orientation:landscape) and (max-width:690px){
+ footer nav{width:100%;padding-inline:0}nav a{font-size:12px;padding-inline:2px;gap:3px}
+}

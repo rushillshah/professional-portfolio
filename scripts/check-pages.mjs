@@ -14,6 +14,15 @@ for(const [path,[title,description]] of Object.entries(pages)){
   assert.equal($('link[rel=canonical]').attr('href'),url)
   assert.equal($('meta[property="og:url"]').attr('content'),url)
   assert.equal(JSON.parse($('#page-schema').text()).url,url)
+  if(path==='/writing/mumbai'){
+    const article=$('[data-pane=writing] article')
+    const schema=JSON.parse($('#page-schema').text())
+    assert.equal(schema['@type'],'BlogPosting')
+    assert.equal(article.find('h1').text(),schema.headline)
+    assert.equal(article.find('time').attr('datetime'),schema.datePublished)
+    assert.equal(article.find('a[href="/"],a[href="'+origin+'/"]').length,0)
+    assert(article.find('p').length>0)
+  }
   assert.equal($('h1').length,1)
   assert.equal($('h1').closest('[hidden]').length,0,path)
   assert.equal($('[data-pane]:not([hidden])').length,1)

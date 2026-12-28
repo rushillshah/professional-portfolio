@@ -154,7 +154,7 @@ function waterfront(){
     monsoon(cloudAmount,weather,day)
     const clock=(Math.floor(t/60)%12||12)+':'+String(t%60).padStart(2,'0')+(t>=720?' PM':' AM')+' IST'
     const phase=distance<-48?'Night':distance<0?(morning?'Dawn':'Dusk'):distance<45?(morning?'Sunrise':'Sunset'):t<720?'Morning':'Afternoon'
-    get('time').textContent=clock;get('.at-time').textContent=clock;slider.value=t;slider.setAttribute('aria-valuetext',clock)
+    get('.timebox time').textContent=clock;get('.at-time').textContent=clock;slider.value=t;slider.setAttribute('aria-valuetext',clock)
     get('.rs-scene-label').textContent=phase
     for(const button of weatherButtons)button.setAttribute('aria-pressed',String(button.dataset.weather===prefs.forecast))
     now.setAttribute('aria-pressed',String(live && prefs.forecast===null))
@@ -595,7 +595,7 @@ function waterfront(){
       dismiss()
       root.dataset.view=prefs.section=page
       panes.forEach(p=>p.hidden=p!==next)
-      links.forEach(a=>select(a,a.pathname===(page==='home'?'/':'/'+page)))
+      links.forEach(a=>select(a,a.pathname.split('/')[1]===key))
       index=projects.findIndex(p=>p.dataset.project===item)
       get('#work-index').hidden=index>=0
       get('.stepper').hidden=get('.project-switch').hidden=index<0
@@ -607,6 +607,8 @@ function waterfront(){
       }
       if(!skills.inert&&current?.pathname!=='/skills/engineering')showSkills(false)
       if(page==='work')showProjectName()
+      const essay=next.querySelector('template')
+      if(essay)essay.replaceWith(essay.content)
       next.scrollTop=0
       moveIndicator()
       if(!first&&hadFocus&&(wasHidden||document.activeElement.closest('[hidden]'))){

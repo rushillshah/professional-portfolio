@@ -23,7 +23,12 @@ for(const path of paths){
   const active=$('[data-pane="'+pane+'"]').removeAttr('hidden')
   const selected='a[href="'+path+'"]'
   $('nav a').removeAttr('aria-current')
-  $('nav a[href="/'+section+'"]').attr('aria-current','page')
+  $('nav a').filter((_,a)=>$(a).attr('href').split('/')[1]===section).attr('aria-current','page')
+  // Keep the essay out of other pages' readable text until a visitor opens it.
+  if(pane!=='writing'){
+    const essay=$('[data-pane=writing] article')
+    essay.replaceWith('<template>'+$.html(essay)+'</template>')
+  }
   let content=active
   if(pane==='work'){
     if(slug){

@@ -3,6 +3,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/writing", "destination": "/writing/mumbai", "permanent": false },
     { "source": "/favicon.svg", "destination": "/favicon.png", "permanent": true }
   ],
   "build": {
