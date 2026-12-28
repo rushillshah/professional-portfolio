@@ -19,9 +19,11 @@ h1,p,h2{margin:0}
 .bar,.actions,.top button,.social,.social a,.phase,.rs-now,.split,nav,footer,footer a,.moon,.aq-title,.aq-title b{display:flex;align-items:center}
 .bar{gap:13px}
 .portrait{width:45px;height:45px;position:relative;border-radius:50%;flex:none}
-.portrait img{display:block;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 2px #fff9;transition:transform .5s var(--ease)}
-.portrait:hover img{transform:scale(1.15)}
-.portrait span{position:absolute;bottom:-1px;right:-2px;background:#fff;border-radius:3px;color:#1068b6;font-size:15px;display:grid;place-items:center;width:13px;height:13px}
+.portrait .photo{display:block;overflow:hidden;width:100%;height:100%;border-radius:50%;box-shadow:0 0 0 2px #fff9;transition:transform .5s var(--ease)}
+/* Match the icons’ 300px crop at (100, 73) in the 512px original. */
+.portrait img{display:block;width:170.6667%;height:auto;max-width:none;transform:translate(-19.53125%,-14.2578125%)}
+.portrait:hover .photo{transform:scale(1.15)}
+.portrait span:last-child{position:absolute;bottom:-1px;right:-2px;background:#fff;border-radius:3px;color:#1068b6;font-size:15px;display:grid;place-items:center;width:13px;height:13px}
 .portrait .ico{width:15px;height:15px;margin:-1px}
 .timebox{font-size:15px;line-height:1.4}
 .timebox time{display:block;font-variant-numeric:tabular-nums;font-size:13px}
