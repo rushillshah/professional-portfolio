@@ -1,3 +1,4 @@
+import { pages, origin, route, pageType, structuredData } from './pages.js'
 import { mumbaiMedian } from './air.js'
 import { carFact, cityFacts, hazeFact, trafficCount } from './mumbai.js'
 import { seaBirds } from './flight.js'
@@ -512,6 +513,19 @@ function waterfront(){
   document.addEventListener('pointerdown',e=>{if(!activeSpot?.contains(e.target))dismiss()})
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&activeSpot){e.stopPropagation();dismiss()}})
 
+  function updateMetadata(path){
+    const [title,description]=pages[path]
+    document.title=title
+    document.querySelector('link[rel=canonical]').href=origin+path
+    document.querySelector('meta[property="og:url"]').content=origin+path
+    document.querySelector('meta[property="og:title"]').content=title
+    document.querySelector('meta[property="og:type"]').content=pageType(path)
+    document.querySelector('meta[name=description]').content=description
+    document.querySelector('meta[property="og:description"]').content=description
+    const schema=document.getElementById('page-schema')
+    schema.textContent=JSON.stringify(structuredData(path))
+  }
+
   // Navigation
   function startNavigation(){
     const links=[...root.querySelectorAll('nav a')]
@@ -569,30 +583,33 @@ function waterfront(){
       else link.removeAttribute('aria-current')
     }
     function render(){
-      const [key,item]=location.hash.slice(1).split('/')
+      const path=route(location.pathname,location.hash)
+      if(location.hash&&(path!==location.pathname||location.hash==='#home'))history.replaceState(null,'',path+location.search)
+      const [key,item]=path.slice(1).split('/')
       const next=panes.find(p=>p.dataset.pane===key)||panes[0]
       const page=next.dataset.pane
-      const sectionKey=item==='interests'?'passions':item
       const tabs=[...next.querySelectorAll('.subnav a')]
-      const current=tabs.find(link=>link.hash==='#'+page+'/'+sectionKey)||tabs[0]
+      const current=tabs.find(link=>link.pathname===path)||tabs[0]
       const wasHidden=next.hidden
       const hadFocus=views.contains(document.activeElement)
       dismiss()
       root.dataset.view=prefs.section=page
       panes.forEach(p=>p.hidden=p!==next)
-      links.forEach(a=>select(a,a.hash==='#'+page))
-      index=Math.max(0,projects.findIndex(p=>p.dataset.project===item))
+      links.forEach(a=>select(a,a.pathname===(page==='home'?'/':'/'+page)))
+      index=projects.findIndex(p=>p.dataset.project===item)
+      get('#work-index').hidden=index>=0
+      get('.stepper').hidden=get('.project-switch').hidden=index<0
       projects.forEach((p,i)=>{p.hidden=i!==index;select(choices[i],i===index)})
       get('#count').textContent=(index+1)+' / '+projects.length
       for(const tab of tabs){
         select(tab,tab===current)
         document.getElementById(tab.getAttribute('aria-controls')).hidden=tab!==current
       }
-      if(!skills.inert&&current?.hash!=='#skills/engineering')showSkills(false)
+      if(!skills.inert&&current?.pathname!=='/skills/engineering')showSkills(false)
       if(page==='work')showProjectName()
       next.scrollTop=0
       moveIndicator()
-      if(!first&&wasHidden&&hadFocus){
+      if(!first&&hadFocus&&(wasHidden||document.activeElement.closest('[hidden]'))){
         const dest=page==='home'?get('.contact'):next.querySelector('.close')
         dest.focus({preventScroll:true})
       }
@@ -601,9 +618,32 @@ function waterfront(){
         if(target)target.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,easing:'cubic-bezier(.2,.72,.24,1)'})
       }
       first=false
-      document.title=page==='home'?'Rushill Shah · Mumbai · Co-founder, Crucibl':(page==='work'?projects[index].querySelector('h2').textContent:current?.textContent||get('nav [aria-current]').textContent.trim())+' · Rushill Shah'
+      const heading=[...next.querySelectorAll('h1,h2')].find(el=>!el.closest('[hidden]'))
+      for(const el of views.querySelectorAll('h1,h2')){
+        const tag=el===heading?'h1':'h2'
+        if(el.localName===tag)continue
+        const replacement=document.createElement(tag)
+        replacement.className=el.className
+        replacement.append(...el.childNodes)
+        el.replaceWith(replacement)
+      }
+      updateMetadata(path)
     }
-    function step(dir){location.hash=choices[(index+dir+projects.length)%projects.length].hash}
+    function navigate(path){
+      if(path!==location.pathname)history.pushState(null,'',path)
+      render()
+    }
+    root.addEventListener('click',event=>{
+      if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return
+      const a=event.target.closest('a[href]')
+      if(!a||a.target||a.origin!==location.origin||!Object.hasOwn(pages,a.pathname))return
+      event.preventDefault()
+      navigate(a.pathname)
+    })
+    function step(dir){
+      const start=index<0&&dir<0?0:index
+      navigate(choices[(start+dir+projects.length)%projects.length].pathname)
+    }
     get('.stepper button:first-child').onclick=()=>step(-1)
     get('.stepper button:last-child').onclick=()=>step(1)
     let touch
@@ -621,7 +661,7 @@ function waterfront(){
         toggle.focus()
         return
       }
-      if(e.key==='Escape'&&prefs.section!=='home'){location.hash='home';return}
+      if(e.key==='Escape'&&prefs.section!=='home'){navigate('/');return}
       const dir=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0
       if(!dir)return
       if(e.target.closest('nav,.subnav')){
@@ -652,6 +692,7 @@ function waterfront(){
       fade=setTimeout(()=>feedback.textContent='',2600)
     }
     render()
+    window.addEventListener('popstate',render)
     window.addEventListener('hashchange',render)
     new ResizeObserver(moveIndicator).observe(get('nav'))
     document.fonts.ready.then(moveIndicator)

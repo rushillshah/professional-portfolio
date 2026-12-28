@@ -1,4 +1,7 @@
 {
+  "buildCommand": "npm run build",
+  "cleanUrls": true,
+  "trailingSlash": false,
   "redirects": [
     { "source": "/favicon.svg", "destination": "/favicon.png", "permanent": true }
   ],

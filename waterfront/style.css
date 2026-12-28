@@ -89,7 +89,7 @@ body{font-optical-sizing:none;height:100dvh;overflow:hidden;--edge:max(5.5vw,(10
 #rs-alert{position:absolute;right:var(--edge);top:83%}
 #views{position:fixed;z-index:2;left:var(--edge);top:var(--head);bottom:var(--base);right:var(--edge);display:flex;align-items:center;pointer-events:none}
 [data-pane=home]{width:100%;margin-bottom:14dvh;animation:land .8s var(--ease) backwards}
-h1{font-size:clamp(70px,min(8.6vw,14dvh),172px);line-height:1.03;font-weight:650;letter-spacing:-.046em;word-spacing:.035em;margin-left:-.055em}
+.bio :is(h1,h2){font-size:clamp(70px,min(8.6vw,14dvh),172px);line-height:1.03;font-weight:650;letter-spacing:-.046em;word-spacing:.035em;margin-left:-.055em}
 .bio p{font-size:clamp(21px,min(2.15vw,4dvh),40px);margin-top:.74em;letter-spacing:-.026em;font-weight:480;line-height:1.22}
 
 .social{margin-top:clamp(21px,3.6dvh,46px);font-size:clamp(18px,1.46vw,25px)}
@@ -162,7 +162,7 @@ body:not([data-view=home]) .landscape{transform:translateY(1.8dvh) scale(1.08)}
 .section-top span{font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:.71em;color:#f0f6ffdb}
 .close,.stepper button,.email-row button{display:grid;place-items:center;border-radius:50%;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff36;transition:background .3s;width:40px;height:40px;min-height:0}
 .close{margin-right:-6px}
-h2{font-size:clamp(33px,min(3.35vw,5.8dvh),60px);letter-spacing:-.028em;font-weight:600;line-height:1.1}
+:is(h1,h2){font-size:clamp(33px,min(3.35vw,5.8dvh),60px);letter-spacing:-.028em;font-weight:600;line-height:1.1}
 .sheet p{color:#f3f6fdf2;text-wrap:pretty;margin-top:.82em}
 .headline{gap:8px 14px;align-items:baseline;flex-wrap:wrap}
 .headline span{font-size:.82em;color:#edf3ffda}
@@ -186,7 +186,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 .engineering-intro,#technical-skills{display:grid;grid-template-rows:1fr;transition:grid-template-rows .42s var(--ease),opacity .28s}
 .engineering-intro[inert],#technical-skills[inert]{grid-template-rows:0fr;opacity:0}
 .engineering-intro>div,.skill-list{min-height:0;overflow:hidden}
-#engineering .engineering-intro h2{display:block}
+#engineering .engineering-intro :is(h1,h2){display:block}
 .engineering-intro p{padding-bottom:1em;max-width:48ch}
 #skills-toggle{color:#ffe0a9;gap:.55em}
 #skills-toggle .lucide-chevron-down{width:1em;height:1em;transition:rotate .35s var(--ease)}
@@ -239,7 +239,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  body{--edge:5vw;--head:clamp(72px,10dvh,92px);--base:calc(82px + env(safe-area-inset-bottom));--foot:max(13px,env(safe-area-inset-bottom))}
  .actions{gap:6px;font-size:12px}.actions button{min-width:40px;min-height:40px;padding:0 10px;gap:5px}.actions #config,.actions #rs-sound{width:40px;height:40px}.actions :is(#air,#weather-badge) .ico{width:16px;height:16px}.portrait{width:38px;height:38px}.bar{gap:9px}.timebox,.timebox time{font-size:12px}
  #details{margin:var(--head) 4vw 0 0;padding:10px 16px;max-height:calc(100dvh - var(--head) - 10px)}
- h1{font-size:min(13.55vw,9.7dvh);font-weight:660}
+ .bio :is(h1,h2){font-size:min(13.55vw,9.7dvh);font-weight:660}
  .bio p{font-size:clamp(18px,5.35vw,24px);margin-top:.86em}
  .social a{min-height:48px}.social{margin-top:23px}
  footer nav{width:min(100%,510px)}
@@ -259,13 +259,13 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  [data-pane=home]{margin:5dvh 0 0}
  .sheet{margin:0 auto;align-self:center}
  .stepper span{display:none}
- .sheet h2{font-size:32px}
+ .sheet :is(h1,h2){font-size:32px}
  .metric span{font-size:13px}
 }
 @media(max-width:385px),(max-height:720px){
  .sheet{font-size:15px;padding:19px 21px}
  .section-top{margin-bottom:14px}.section-top span{font-size:11px}
- .sheet h2{font-size:30px}
+ .sheet :is(h1,h2){font-size:30px}
  .entry{margin-top:.92em}
  .project-switch{margin-bottom:16px}
  .metric{margin:.95em 0;padding-top:1em}
@@ -299,7 +299,7 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  body{--base:76px;--head:64px;--foot:9px}
  nav a{height:46px}
  .sheet{font-size:14px;padding:15px 17px}
- .sheet h2{font-size:27px}.entry p{font-size:13px;line-height:1.36}
+ .sheet :is(h1,h2){font-size:27px}.entry p{font-size:13px;line-height:1.36}
  .entry{margin-top:11px}.section-top{margin-bottom:11px}
  .subnav{margin-bottom:12px}
  .project-switch{margin-bottom:12px;gap:6px}
@@ -322,9 +322,9 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .dock{display:none}footer.wrap{justify-content:center}nav a{height:36px;flex-direction:row;gap:5px;font-size:13px;padding-inline:10px}footer nav{width:auto}
  #views{align-items:center}[data-pane=home]{margin-bottom:9dvh}
  .bio p{font-size:17px;margin-top:9px}
- h1{font-size:12dvh}.social{margin-top:14px}.social a{min-height:37px;font-size:13px}
+ .bio :is(h1,h2){font-size:12dvh}.social{margin-top:14px}.social a{min-height:37px;font-size:13px}
  .sheet{width:100%;font-size:14px;padding:13px 22px}
- .sheet h2{font-size:25px}.section-top{margin-bottom:8px}
+ .sheet :is(h1,h2){font-size:25px}.section-top{margin-bottom:8px}
  .project-switch{position:absolute;margin:0;top:9px;left:35%;gap:6px}
  .project-switch .brand{width:28px}.project-switch a{padding:3px}
  .metric{margin:.6em 0;padding-top:.5em}
@@ -342,17 +342,17 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
 @media(max-height:615px) and (max-width:480px){
  .sheet .entry{gap:8px;margin-top:10px}
  .sheet .entry p{line-height:1.29}.sheet .entry>.ico{display:none}
- .sheet[data-pane=about] h2,.sheet[data-pane=skills] h2{font-size:23px}
+ .sheet[data-pane=about] :is(h1,h2),.sheet[data-pane=skills] :is(h1,h2){font-size:23px}
  .sheet .project-switch a{padding:3px}
 }
 @media(orientation:landscape) and (max-height:560px){
- [data-pane=skills] h2,[data-pane=about] h2{display:none}
+ [data-pane=skills] :is(h1,h2),[data-pane=about] :is(h1,h2){display:none}
  [data-pane=skills] .entry{display:inline-flex;vertical-align:top;width:49%;margin:6px 0;padding-right:8px}
  .sheet[data-pane=contact] .networks{margin:10px 0}.networks a{min-height:32px}
 }
 @media(orientation:landscape) and (max-height:380px){
  .sheet{font-size:13px;padding:9px 16px}
- .sheet h2{font-size:21px}.sheet .entry{margin-top:4px}.sheet .entry>.ico{display:none}
+ .sheet :is(h1,h2){font-size:21px}.sheet .entry{margin-top:4px}.sheet .entry>.ico{display:none}
  .sheet p{line-height:1.28;margin-top:5px}.section-top{margin-bottom:6px}
  .sheet .metric{padding:5px 0 0;margin:6px 0}.metric strong{font-size:1.5em}
  .close,.stepper button,.email-row button{width:32px;height:32px}
@@ -506,10 +506,21 @@ h3{font-weight:600;font-size:1em;margin:0;line-height:1.36;letter-spacing:-.025e
  .sheet #product .entry,.sheet #engineering .entry{margin-top:.53em}
  [data-pane=skills] .subnav{left:6px}
  [data-pane=skills] .subnav a{font-size:11px;padding-inline:.64em}
- .sheet[data-pane=skills] h2{display:none}
+ .sheet[data-pane=skills] :is(h1,h2){display:none}
  .sheet[data-pane=work] .metric{margin-block:.7em}
 }
 @media(hover:hover) and (pointer:fine){
  #work-label{transition:letter-spacing .32s var(--ease),color .3s}
  [data-pane=work]:has(.project-switch a:is(:hover,:focus-visible)) #work-label{letter-spacing:.17em;color:#fff}
 }
+
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.reading-list{margin-top:1em}
+.reading-list a{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.12em .8em;padding:.75em 0;border-top:1px solid #fff3;font-weight:600}
+.reading-list small{font-weight:400;color:#e0e8f3}
+.reading-list a:is(:hover,:focus-visible){color:#ffe0a9}
+[data-pane=work] .stepper{position:static;justify-content:flex-end;margin-top:-44px;height:44px;pointer-events:none}
+.stepper button{pointer-events:auto}
+[data-project] .visit{width:fit-content;max-width:calc(100% - 140px);line-height:1.25}
+@media(max-width:480px){[data-project] .visit{max-width:calc(100% - 92px)}}
+@media(max-width:385px){.reading-list small{display:block;width:100%}}
