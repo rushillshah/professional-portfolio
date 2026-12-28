@@ -1,7 +1,6 @@
 {
   "redirects": [
-    { "source": "/favicon.svg", "destination": "/favicon.png", "permanent": true },
-    { "source": "/favicon.ico", "destination": "/favicon.png", "permanent": true }
+    { "source": "/favicon.svg", "destination": "/favicon.png", "permanent": true }
   ],
   "build": {
     "env": {
